@@ -1,0 +1,230 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云端课堂 · 同一趟航班</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15354b;background:#eaf2f4;font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer;background:white;border:1px solid #bfd2da;border-radius:13px;padding:11px 16px;font-weight:700;touch-action:manipulation}button:hover:not(:disabled){border-color:#107a83;box-shadow:0 3px 12px #165d7322;transform:translateY(-1px)}button:active{transform:translateY(1px)}button:disabled{opacity:.54;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ef9824}header{background:#102f46;color:white}nav,main{width:min(1120px,94%);margin:auto}nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{padding:14px 0}nav b{font-size:19px;letter-spacing:2px;margin-right:auto}nav button{background:#ffffff10;color:white;border:1px solid #ffffff30;font-size:14px;padding:7px 14px}nav i{color:#ffd375;font-style:normal}main{padding:22px 0 40px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,52px);letter-spacing:2px;line-height:1.35}h2{font-size:25px;margin:8px 0}h3{font-size:18px}p{margin:9px 0}small,.muted{color:#506d7d;font-size:14px}.hero{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(105deg,#0a5066,#187faa 58%,#74cfe8);padding:30px 34px;color:white;isolation:isolate}.hero:before,.hero:after{content:"";position:absolute;z-index:-1;background:#ffffff22;right:1%;width:245px;height:75px;border-radius:100%;top:6%;box-shadow:95px 16px #ffffff18,-90px 28px #ffffff18}.hero:after{top:82%;right:21%;width:390px}.hero p{color:#e7fbff;max-width:39%;font-size:15px}.hero .eyebrow{color:#a3ffea}#plane{width:58%;position:absolute;right:1%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 14px 9px #12415a40)}#plane svg{display:block;width:100%}.crew{transform-box:fill-box;transform-origin:bottom;animation:air 2s ease-in-out infinite alternate}@keyframes air{to{transform:scaleY(.976)}}.eyebrow{color:#00766c;font-size:13px;font-weight:800;letter-spacing:1.5px}.gold,.go{background:#ffcf69;color:#19384b;border:0;padding:12px 23px}.go{background:#076c6a;color:white}.hero .gold{margin-top:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lesson{text-align:left;display:flex;gap:14px;align-items:center;padding:17px 15px;background:white;border:1px solid #d3e1e7;border-radius:18px;box-shadow:0 3px 0 #17385709}.lesson strong{display:block;font-size:17px}.lesson small{font-weight:400;font-size:13px}.num{flex:none;display:grid;place-items:center;width:44px;height:50px;border-radius:13px;background:#dcf4ee;color:#047566;font-size:19px;font-weight:bold}.lesson:nth-child(3n+2) .num{background:#e6efff;color:#315f9a}.lesson:nth-child(3n) .num{background:#fff0d2;color:#a95a17}.lesson em{margin-left:auto;font-style:normal;color:#108470}.block{margin:20px 0 12px;justify-content:space-between}.card{background:white;border:1px solid #d5e2e8;border-radius:21px;padding:24px;box-shadow:0 6px 22px #13415a08}.layout{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}.brief{background:#12394e;color:white;padding:23px;border-radius:22px}.brief .eyebrow{color:#88e9db}.brief p{color:#cce4ed;font-size:15px}.brief #plane{position:static;width:100%;transform:none;margin:20px 0}.steps{display:flex;gap:5px;margin:17px 0}.steps span{flex:1;font-size:13px;color:#b5d7e3;border-top:4px solid #ffffff30;padding-top:6px}.steps .on{color:#ffe49d;border-color:#ffcb69}.box,.fact,.feedback,.chat{padding:14px 16px;border-radius:14px;background:#eaf5f7;margin:12px 0}.fact{background:#fff4d9;color:#66451d}.chat{background:#e6f1ff;color:#234568;border-radius:2px 15px 15px 15px}.feedback{background:#fff0ea;border:1px solid #ffd1c2}.good{background:#def7ea;border-color:#97dbbf}.choices{display:grid;gap:9px;margin:15px 0}.choices button{text-align:left}.selected{border-color:#138577;background:#d9f5ec;color:#005c50}.foot{margin-top:20px;display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}select,input{max-width:100%;background:#f7fafb;border:1px solid #b9cfd8;border-radius:10px;padding:10px;font-size:15px}input{width:100%}.field{display:grid;grid-template-columns:1fr minmax(145px,42%);gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed #d1dfe6}.pill{display:inline-block;border-radius:20px;padding:4px 10px;background:#d9f4ea;font-size:13px;font-weight:bold;color:#006659}.load{flex:1;min-width:90px;background:#f2f7fa;padding:10px;border-radius:10px}.bar{height:8px;background:#d7e4eb;border-radius:5px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#0c9180}.note{font-size:13px;color:#526d7d;line-height:1.65;margin-top:20px}a{color:#006878}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.chip{background:#f5f9fa;border:1px dashed #95b9c0;border-radius:10px;padding:12px;min-height:52px;margin:10px 0}.compact{font-size:14px}.choices button.correct{background:#d9f5ec}.stepnum{font-variant-numeric:tabular-nums}textarea{font:inherit;width:100%;padding:12px;border:1px solid #b9cfd8;border-radius:12px;resize:vertical}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.brief #plane{display:none}.brief{padding:17px}.brief p{margin:4px 0}.steps{margin:9px 0 0}.grid{grid-template-columns:repeat(2,1fr)}.hero p{max-width:50%}#plane{width:48%}.card{padding:18px}}
+@media(max-width:590px){body{font-size:15px}main{padding-top:12px}nav{gap:5px}nav b{font-size:15px;letter-spacing:0}nav button{font-size:13px;padding:7px 9px}.hero{padding:21px}.hero p{max-width:none}.hero #plane{position:static;transform:none;width:100%;margin-top:14px}.grid,#cards{grid-template-columns:1fr}.lesson{padding:11px 14px}.brief h2,h2{font-size:21px}.field{grid-template-columns:1fr}.field select{width:100%}.load{font-size:13px;padding:6px}.foot button{flex:1;padding:11px}.card{padding:15px}.layout{gap:10px}.row{gap:7px}.num{height:44px}.note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media print{header,button,.foot{display:none!important}.card{break-inside:avoid}#cards{display:block}}
+
+#loads{align-items:stretch}.load{padding:9px;background:#f2f7fa;border:2px dashed #bcd2df;text-align:center;min-height:148px;font-weight:bold}.load.over{background:#fff1e8;border-color:#eba585}.load.target{background:#fff5bf;border-color:#edaf35}.load svg{width:46px;display:block;margin:auto}.load small{font-size:12px;display:block;padding:3px;background:white;border-radius:6px;margin:3px 0}.drag{touch-action:none;cursor:grab;background:#e4f3fb;min-width:95px}.ghost{position:fixed;transform:translate(-50%,-60%);pointer-events:none;background:#12394e;color:white;border-radius:12px;z-index:4;padding:10px 16px;box-shadow:0 5px 15px #08345550}.times{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}.times div{background:#e1f5ed;padding:10px;border-radius:10px;font-size:14px}.times .conflict{background:#ffdecb}.timeline{display:flex;gap:4px;flex-wrap:wrap}.timeline span{padding:6px 9px;border-radius:8px;background:#e0f3f4;font-size:13px}
+@media(max-width:590px){#loads{gap:5px}.load{padding:4px;min-height:115px;font-size:12px}.load svg{width:34px}.load small{font-size:11px}.jobrow{display:flex;flex-wrap:nowrap;font-size:14px}.jobrow button{padding:7px}.hero p{max-width:100%}}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#326073 50%),linear-gradient(135deg,#326073 50%,transparent 50%);background-position:calc(100% - 18px) center,calc(100% - 12px) center;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}</style><header><nav><b><i>✈</i> 云端课堂</b><button onclick="home()">航线</button><button onclick="book()">知识手册</button><button onclick="report()">复盘</button></nav></header><main id="app"></main><script>
+const $=id=>document.getElementById(id),app=$('app'),rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+
+function crew(i){
+let coat=['#135085','#087f88','#3c538b'][i],hair=['#392337','#402538','#21233c'][i]
+return `<g transform="translate(${[326,600,874][i]} 205)"><ellipse rx="44" ry="7" fill="#133553" opacity=".32"/><g class="crew" style="animation-delay:-${i}s">
+<path d="M-10 -32L-12 -5M10 -32L12 -5" stroke="#ffbc95" stroke-width="10"/><path d="M-21 0q-2-10 14-8v8M6 0v-8q15-2 15 8" fill="#102340"/>
+<path d="M-18 -74Q-25 -65 -22 -28H22L17 -74Z" fill="${coat}" stroke="#163653" stroke-width="2"/><path d="M-11 -75L0 -48 12 -75" fill="white"/><path d="M-20 -43H20" stroke="#10264d" stroke-width="5"/><path d="M-13 -72L12 -65 22 -73 18 -62 5 -61 -3 -54 -1 -64Z" fill="#ff5540"/><path d="M7 -56h10" stroke="#ffdb61" stroke-width="3"/>
+<path d="M-17 -65Q-34 -58 -27 -38 M17 -65Q30 -55 29 -40" fill="none" stroke="${coat}" stroke-width="13" stroke-linecap="round"/><circle cx="-26" cy="-36" r="6" fill="#ffba90"/><circle cx="29" cy="-37" r="6" fill="#ffba90"/>
+<circle cx="24" cy="-130" r="17" fill="${hair}"/><rect x="-37" y="-142" width="74" height="71" rx="33" fill="${hair}"/><circle cx="-32" cy="-91" r="7" fill="#f6ae81"/><circle cx="32" cy="-91" r="7" fill="#f6ae81"/>
+<rect x="-31" y="-125" width="62" height="56" rx="25" fill="url(#skin)"/><path d="M-33 -96Q-44 -135 -8 -139Q31 -145 33 -100Q12 -105 4 -121Q-6 -104 -33 -96" fill="${hair}"/>
+<path d="M-26 -117q9-14 23-14" stroke="#ffffff33" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g class="blink"><ellipse cx="-13" cy="-93" rx="3.6" ry="5.5" fill="#271f30"/><ellipse cx="13" cy="-93" rx="3.6" ry="5.5" fill="#271f30"/><circle cx="-12" cy="-95" r="1.5" fill="white"/><circle cx="14" cy="-95" r="1.5" fill="white"/></g><path d="M-5 -82q5 6 10 0" stroke="#a2493c" fill="none" stroke-linecap="round" stroke-width="2.6"/>${[-1,1].map(k=>`<ellipse cx="${k*21}" cy="-85" rx="5" ry="3" fill="#ff907a"/><circle cx="${k*33}" cy="-85" r="3" fill="#fff3a5"/>`).join('')}
+<g transform="rotate(-9 0 -130)"><path d="M-30 -132L-25 -149Q0 -157 27 -146L30 -128Q0 -136 -30 -125Z" fill="${coat}" stroke="#163653" stroke-width="2"/><path d="M-28 -131Q0 -140 29 -131" fill="none" stroke="#ffdf85" stroke-width="3"/><path d="M-12 -144L0 -141 12 -144 0 -136Z" fill="#ffe278"/></g></g>
+<g id="label${i}"><rect x="-59" y="9" width="118" height="31" rx="15" fill="#10315c"/><text data-crew="${i}" y="31" text-anchor="middle" fill="white" font-size="18" font-weight="bold">${['前舱 · 小林','乘务长 · 你','后舱 · 小夏'][i]}</text></g></g>`
+}
+function seat(x,i){
+return `<g transform="translate(${x} 200)"><ellipse rx="38" ry="6" fill="#2c587b" opacity=".35"/><path d="M-16 -26v24h39v-24" fill="#526e89"/><rect x="-25" y="-90" width="56" height="74" rx="15" fill="url(#chair)" stroke="#133e64" stroke-width="3"/><rect x="-20" y="-87" width="44" height="22" rx="7" fill="#f5ffff"/>
+<path d="M-26 -26q-2-31 17-32h12q15 5 14 37Z" fill="${['#ed7452','#ffc54a','#31b69c','#9b8ac8'][i%4]}"/><path d="M-21 -24L-29 -4M0 -23L-8 -5" stroke="#263c5c" stroke-width="12" stroke-linecap="round"/><circle cx="-6" cy="-69" r="22" fill="url(#skin)"/><path d="M-28 -70Q-32 -98 -5 -97Q26 -96 15 -59L6 -59L1 -79Q-9 -70 -28 -70" fill="${['#59352f','#2c2840','#ad6031'][i%3]}"/><ellipse cx="-19" cy="-65" rx="2.3" ry="3.4" fill="#292035"/><path d="M-17 -57q5 3 7-1" stroke="#a35f46" stroke-width="2" fill="none"/><rect x="-34" y="-36" width="66" height="16" rx="8" fill="#296294"/><rect x="-32" y="-40" width="58" height="9" rx="5" fill="#8fb6d2"/><rect x="16" y="-83" width="20" height="62" rx="10" fill="url(#chair)"/></g>`
+}
+function plane(){return `<div id="plane"><svg viewBox="0 0 1200 288" aria-label="客舱剖面，前舱小林、中舱乘务长和后舱小夏"><defs>
+${[['body','#fff','#d8edf9','#7099bf'],['wall','#9dbbd5','#f7fafc','#c5dbef'],['chair','#509dd5','#17578d','#153961'],['skin','#ffe3b3','#ffcca3','#ffb08c'],['tail','#2296d8','#134c94','#193665']].map(([n,a,b,c])=>`<linearGradient id="${n}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".58" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}
+</defs>
+<path d="M943 128L1101 6Q1110 0 1152 3L1129 138" fill="url(#tail)"/><path d="M1050 83L1145 32L1141 55L1077 90" fill="#ffc444"/>
+<path d="M15 169Q25 146 78 129Q116 64 209 50H917Q1010 50 1144 111Q1215 138 1162 159L975 227Q931 250 821 250H200Q27 242 15 181Z" fill="url(#body)" stroke="#4177a2" stroke-width="3"/>
+<path d="M18 178Q88 208 210 204H951L1182 137Q1193 157 1121 177L949 229H196Q34 221 18 178" fill="#2374b4"/>
+<path d="M37 203Q83 226 193 228H949" stroke="#ffbe35" fill="none" stroke-width="6"/>
+<path d="M79 130Q98 102 120 96L104 127ZM115 125L132 94H162L153 120Z" fill="#17456b"/><path d="M137 96h19l-21 24h-14z" fill="#5ca3ce"/>
+<path d="M999 151L1107 119L1190 120L1055 159" fill="#d8efff" stroke="#6c96b8" stroke-width="3"/>
+<path d="M454 239L694 279L835 276L712 232" fill="url(#body)" stroke="#6188ad" stroke-width="3"/>
+<rect x="180" y="46" width="840" height="170" rx="34" fill="url(#wall)" stroke="#f5fcff" stroke-width="10"/>
+<rect x="179" y="179" width="842" height="31" rx="12" fill="#80a3c0"/><path d="M182 201H1018" stroke="#b4d3e8" stroke-width="5"/>
+${rep(12,i=>`<g transform="translate(${215+i*70} 112)"><rect x="-20" y="-28" width="40" height="56" rx="18" fill="#99b2cb" stroke="white" stroke-width="4"/><rect x="-16" y="-23" width="32" height="45" rx="14" fill="#52b7f2"/><path d="M-15 5Q-9 -7 -1 2Q10 -9 16 0V10Q13 27 -5 21Q-18 19 -15 5" fill="#c4f0ff"/></g>`)}
+${rep(9,i=>`<g transform="translate(${197+i*90} 44)"><rect width="88" height="31" rx="8" fill="url(#body)" stroke="#91b2cf"/><rect x="32" y="16" width="24" height="5" rx="3" fill="#91aec6"/></g>`)}
+<path d="M194 78H1006" stroke="#fffacf" stroke-width="5"/>
+${[237,415,497,695,781,962].map(seat).join('')}${rep(3,crew)}
+</svg></div>`}
+
+
+const domains=['领导力和团队合作','信息沟通','解决问题和决策','情景意识和信息管理','工作负荷管理']
+const lessons=[
+['一个人的极限','资源调度',4,'','资源调度 · CRM','机组资源管理（CRM）帮助机组把人员、设备、信息和程序用在合适的地方。成员协作发现威胁、减少差错，并在局面偏离预期时共同应对，支持安全高效的运行。','先看谁有余力、谁掌握信息，再分工。标准操作程序、标准口令、机组协同与检查单都是支持工具。最后要核实结果。','如果所有人都在忙，谁还知道全局进展？','7.7'],
+['你的记忆可靠吗','中断恢复',4,'','中断后找回断点','被打断时，容易把“刚打算做”记成“已经做完”。记录最后一个已经核实的步骤和下一步，回来后对照可靠来源。','在获准的记录工具上区分已完成、待办、待确认。恢复时检查有无更新，避免从印象中的位置直接继续。','你在哪一步最容易把待办误当成完成？','7.4–7.5'],
+['看见不等于理解','线索推演',3,'','情景意识 · SA','感知是我观察到了什么，理解是这些事实合起来意味着什么，预测是情况继续发展会有什么影响。预测仍需验证。','明确消息来源与时间。把事实、解释和预测分开，更新判断后通知受影响的人。','哪条新信息会推翻你的判断？','第 2 章附录 OB6'],
+['信息去哪了','消息路由',1,'','沟通的接收条件','信息发出后可能被噪声、忙碌、语言差异或接收对象不明截断。先确认对方能接收，再选择恰当的时间、渠道、对象和内容。','重要信息应确认理解。按所在单位的程序使用指定通用语言、标准用语与适当方式。这里的服务对话仅作示意。','接收人正忙时，你如何保护一条不紧急的待办？','13.5'],
+['最后的确认','内话校对',1,'','闭环沟通','发出清晰信息，听取对方的理解，逐项比对，出现偏差就指出差异，纠正后再次确认。确认理解和核实执行结果是两件事。','对照原始记录逐项核对对象、内容、时机。对方说“收到”时，你仍可能不知道对方理解了什么。','什么证据能证明任务已经完成？','第 2 章附录 OB2'],
+['我敢说吗','角色对话',1,'', '权威梯度与坚定表达','职级差异可能让人不愿提出异议。观察到偏差时，清楚表达事实、影响和请求。疑虑未解决时，根据公司程序适当升级沟通。','用具体事实支持担忧，指明需要对方核实的内容，关注问题是否解决。下列句式是教学示例，不能代替标准口令。','乘务长怎样回应才能让新人继续说下去？','7.7、13.5'],
+['忙乱的客舱','时间排程',4,'','工作负荷管理','工作负荷包括执行任务、保持注意、判断和协调的负担。任务挤到一起时，需要排序、委派、寻求协助和持续监控。','标出时间窗口和限制条件。发生中断后重新查验任务状态，明确哪些可以延后、由谁接手。','临时少一名组员，原计划哪一项先失效？','第 2 章附录 OB7'],
+['被忽略的组员','主持简报',0,'','参与式领导','鼓励参与和坦诚沟通，让不同位置、经验的组员贡献独有信息。对分歧进行事实核查，负责人作出决定并跟进。','点名邀请尚未发言的人，复述关切，说明它如何改变计划。征求意见后仍要明确责任。','如果对方只说“没问题”，你可以再问什么？','7.7、13.5'],
+['疲惫的一天','状态追踪',3,'','疲劳与压力','睡眠不足、长时间清醒、生理节律及工作量等因素可影响警觉性。反应慢、注意力下降可能是信号，单一表现不足以诊断疲劳。','关注变化，主动询问，按所在单位的疲劳管理和报告程序处理。调整分工与交叉检查只能提供支持，不能证明适岗。','出现警觉性下降迹象时，谁需要知道？','第 12 章'],
+['判断的陷阱','证据调查',2,'','确认偏差','一旦形成解释，人容易偏爱支持它的证据。相同消息被多人转述，信息源可能仍然只有一个。','主动找独立来源，检查时间戳，提出替代解释。新证据出现后审查原决定，向受影响人员更新。','哪条证据最能区分两个可能的解释？','第 2 章附录 OB5'],
+['阻止差错链','防线卡牌',2,'','威胁与差错管理 · TEM','威胁增加运行复杂性。差错是行动或不作为偏离意图或期望。非理想状态涉及安全裕度下降。威胁并不必然演变成差错。','预估威胁并设置防线，捕获与纠正差错，发现已形成的不利状态就按适用程序管理，核实效果。普通服务遗漏不能直接等同于非期望的飞机状态。','在事情发展前、中、后，分别有什么机会干预？','7.8'],
+['同一趟航班','综合模拟',0,'','协同与重新评估','团队需要对现状、尚未确认的事项、分工和下一次核查形成共同理解。出现矛盾时，主动查明偏差并调整计划。','明确受影响人员、信息来源、责任和状态。让另一位组员说出当前计划，找出双方理解的差异。','换位扮演乘务长和报告人，重演刚才最难的一次交接。','第 16 章']
+]
+const num=i=>String(i+1).padStart(2,'0'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let k=Math.floor(Math.random()*(i+1));[a[k],a[i]]=[a[i],a[k]]}return a}
+const source='<div class="note">参考 ICAO Doc 10002《客舱机组安全培训手册》中文第二版（2020），重点参考第 2 章附录、第 7、12、13、16、17 章。情景、题目、资源点数及反馈均为教学设计。请按所在单位的现行手册及教员指导开展实际运行和训练。</div>'
+let data={},saved=true,idx=0,phase=0,lesson,locked=false
+const key='cloudCRM2026-1'
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{saved=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}}
+const state=i=>data[i]||{},done=i=>!!state(i).b?.some(x=>x.ok),total=()=>lessons.filter((_,i)=>done(i)).length
+function show(html){app.innerHTML=html;window.scrollTo(0,0)}
+function home(){
+let next=lessons.findIndex((_,i)=>!done(i))
+show(`<section class="hero"><div class="eyebrow">客舱 CRM　 /　 单人情景课程</div><h1>同一趟航班</h1><p>从一条听错的留言，到整组人的决定。和小林、小夏一起，完成 12 次客舱挑战。</p>${plane()}<button class="gold" onclick="${next<0?'report()':'start('+next+')'}">${next<0?'查看航后复盘':next===0&&!state(0).a?'开始第一关':'继续第 '+num(next)+' 关'}</button></section>
+<div class="row block"><h3>航线进度　${total()} / 12</h3><small>可自由选关　·　完成新情景后点亮航站</small></div>
+<div class="grid">${lessons.map(([title,type,d],i)=>`<button class="lesson" onclick="start(${i})"><span class="num">${num(i)}</span><div><strong>${title}</strong><small>${type} · ${domains[d]}</small></div><em>${done(i)?'✓':state(i).a?'续':''}</em></button>`).join('')}</div>
+<details class="card"><summary>课程说明与使用范围</summary>本课程无需填写真实姓名。成绩与心得仅保存在当前设备的浏览器中，换设备不会自动同步。建议先独立尝试，再读知识卡，最后进入变化情景。可按“复盘”查看记录。课堂中请分组重演，观察真实沟通和配合。本游戏不替代联合演练、岗位考核或运行程序。${source}</details>`)}
+function ref(i){let l=lessons[i];return domains[l[2]]+' · ICAO Doc 10002 · '+l[8]}
+function knowledge(i){let l=lessons[i];return `<div class="eyebrow">知识卡　${num(i)}</div><h2>${l[4]}</h2><p>${l[5]}</p><div class="box"><b>怎么用</b><br>${l[6]}</div><p><b>带回课堂</b>　${l[7]}</p><div class="note">${ref(i)}</div>`}
+function shell(title,html){show(`<div class="layout"><aside class="brief"><div class="eyebrow">FLIGHT 218　 /　 第 ${num(idx)} 关</div><h2>${lesson[0]}</h2>${plane()}<p>虚构航班 · 单通道客机<br>${['航前准备','登机','登机','登机','巡航','巡航','巡航','巡航','巡航','巡航','客舱整理','航段交接'][idx]}　/　${idx===5?'新乘务员':'乘务长视角'}</p><div class="steps">${['初次体验','知识卡','换境练习','复盘'].map((s,i)=>'<span class="'+(i===phase?'on':'')+'">'+s+'</span>').join('')}</div></aside><section class="card"><div class="eyebrow">${title}</div><div id="play">${html}</div><div id="fb" aria-live="polite"></div></section></div><div class="note">仅供学习 · 情景对白为虚构示例，非标准口令。未提交的操作在离开本关后重置。</div>`)}
+function start(i){idx=i;lesson=lessons[i];if(state(i).a&&!done(i))study();else run(0)}
+function run(p){phase=p;locked=false;shell(p?'迁移挑战 · 新情景':'先试一试 · '+lesson[1],'');games[idx](p===2)}
+function study(){phase=1;shell('从刚才的结果出发',knowledge(idx)+'<div class="foot"><button onclick="run(0)">重玩初试</button><button class="go" onclick="run(2)">试试新情景</button></div>')}
+function result(ok,desc,why){
+if(locked)return;locked=true
+let r=data[idx]??={};let logs=phase===0?(r.a??=[]):(r.b??=[]);logs.push({ok,desc,why});save()
+$('play').querySelectorAll('input,button,select').forEach(b=>b.disabled=true)
+$('fb').innerHTML=`<div class="feedback ${ok?'good':''}"><b>${ok?'✓ 目标达成':'还有一处需要处理'}</b><p>${esc(desc)}</p>${esc(why)}</div><div class="foot">${phase===0?'<button class="go" onclick="study()">解锁知识卡</button>':ok?'<button class="go" onclick="review()">查看本关复盘</button>':'<button onclick="study()">回看知识卡</button><button class="go" onclick="run(2)">重新练习</button>'}</div>`
+$('fb').scrollIntoView({block:'nearest'})}
+function historyText(x){return x?(x.ok?'达成':'待改进')+' · '+esc(x.desc):'未体验'}
+function review(){phase=3;let r=state(idx);shell('航段复盘',`<h2>${lesson[4]}</h2><div class="box"><b>第一次</b><p>${historyText(r.a[0])}</p></div><div class="box good"><b>新情景 · 已尝试 ${r.b.length} 次</b><p>${historyText(r.b.at(-1))}</p></div><p>${lesson[7]}</p><small>${ref(idx)}</small><div class="foot"><button onclick="run(0)">重新体验</button><button class="go" onclick="${idx===11?'report()':'start(idx+1)'}">${idx===11?'航后复盘':'下一关'}</button></div>`)}
+function content(s){$('play').innerHTML=s}
+function btns(opts,fn){let box=document.createElement('div');box.className='choices';$('play').append(box);for(let [s,k] of shuffle(opts.map((s,i)=>[s,i]))){let b=document.createElement('button');b.textContent=s;b.onclick=()=>fn(k,s);box.append(b)}}
+function submit(label,fn){let el=document.createElement('div');el.className='foot';el.innerHTML='<button class="go">'+label+'</button>';$('play').append(el);el.firstChild.onclick=fn;return el.firstChild}
+function fields(names,opts){return names.map((s,i)=>'<label class="field"><span>'+s+'</span><select id="s'+i+'" required><option value="">请选择</option>'+opts.map((x,k)=>'<option value="'+k+'">'+x+'</option>').join('')+'</select></label>').join('')}
+function read(n){let a=Array.from({length:n},(_,i)=>$('s'+i).value);if(a.includes('')){$('s'+a.indexOf('')).focus();$('s'+a.indexOf('')).reportValidity();return null}return a.map(Number)}
+
+function dispatch(b){
+let caps=b?[2,1,3]:[2,3,1],names=['你','小林','小夏'],tasks=b?['确认新版留言清单','核对后舱两条需求','向全组反馈核对结果']:['主持分工简报','核对前舱两条留言','向全组反馈核对结果'],cost=[2,3,1],who=[0,0,0]
+content(`<h2>谁能接下这三件事？</h2><p>${b?'小林正在协助旅客，小夏已结束上一项工作。':'小夏正在整理物品，小林刚空下来。'}本轮只剩一个工作时段。每个人的可用精力用点数表示。</p><div id="loads" class="row"></div><p>把任务右侧的人名拖到上方组员卡，或点人名轮换。第一项固定。</p>${tasks.map((s,i)=>'<div class="row field jobrow"><span>'+s+' · '+cost[i]+' 点</span><button class="drag" id="job'+i+'" '+(!i?'disabled':'')+'>你</button></div>').join('')}<div class="box">分工以后，如何知道事情办完了？</div>${fields(['跟踪方法'],shuffle(['等有问题的人来找我','约定回报并对照记录核实','把分配表标为已完成']))}`)
+function redraw(){$('loads').innerHTML=names.map((n,k)=>{let used=cost.reduce((s,c,i)=>s+(who[i]===k?c:0),0);return '<div data-person="'+k+'" class="load '+(used>caps[k]?'over':'')+'"><svg viewBox="'+([548,274,822][k])+' 42 104 171">'+crew([1,0,2][k])+'</svg>'+n+' '+used+' / '+caps[k]+'<div class="bar"><div style="width:'+Math.min(100,used/caps[k]*100)+'%;background:'+(used>caps[k]?'#e66544':'#158a78')+'"></div></div>'+(used>caps[k]?'已超负荷':'可执行')+tasks.map((a,j)=>who[j]===k?'<small>'+a+'</small>':'').join('')+'</div>'}).join('')}
+for(let i=1;i<=2;i++){
+let b=$('job'+i),ghost=null,startX,startY,dragged=false
+function assign(k){who[i]=k;b.textContent=names[k];redraw()}
+b.onclick=e=>{if(!dragged||!e.detail)assign((who[i]+1)%3);dragged=false}
+b.onpointerdown=e=>{if(locked||!e.isPrimary)return;dragged=false;startX=e.clientX;startY=e.clientY;b.setPointerCapture(e.pointerId)}
+b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return
+if(!ghost&&Math.hypot(e.clientX-startX,e.clientY-startY)>8){dragged=true;ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=tasks[i];document.body.append(ghost)}
+if(!ghost)return;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-person]')
+document.querySelectorAll('.load').forEach(x=>x.classList.toggle('target',x===el))}
+b.onpointerup=e=>{let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-person]');if(ghost&&el)assign(+el.dataset.person)}
+b.onlostpointercapture=()=>{ghost?.remove();ghost=null;document.querySelectorAll('.target').forEach(x=>x.classList.remove('target'))}
+}
+redraw();submit('执行计划',()=>{if(!read(1))return;let ok=who[1]===(b?2:1)&&who[2]===(b?1:2),method=$('s0').selectedOptions[0].textContent,check=method.startsWith('约定');result(ok&&check,'分工顺序为 '+who.map(i=>names[i]).join('、')+'。'+method+'。',(!ok?'有人拿到超过余力的任务。把 3 点任务交给有 3 点余力的组员。':'分工与余力匹配。')+(check?'你保留了核实结果的环节。':'已分配无法证明已完成，需要回报和核实。'))})}
+function memory(b){
+let a=b?['14C','16D','18F']:['21A','23C','25F'],jobs=b?['登记借用物品','核对接机留言','回复转机咨询']:['核对留言','记录接机需求','回复座位咨询'],marked=-1,ref=false
+content('<h2>交接本还没填完</h2><p>准备暂时离开这份记录。可点一行标记为恢复位置。</p>'+a.map((s,i)=>'<button style="width:100%;margin:5px 0;text-align:left" id="mark'+i+'">'+s+'　'+jobs[i]+' · '+(i<(b?2:1)?'已核实':'待办')+'</button>').join(''))
+a.forEach((_,i)=>$('mark'+i).onclick=()=>{marked=i;a.forEach((_,k)=>$('mark'+k).className=k===i?'selected':'')})
+submit('接听临时来电',()=>{content('<h2>临时来电</h2><div class="chat">小林：旅客想知道哪一排可以借耳机，我已经回复了。刚才我还帮你更新了一条记录。</div><p>结束通话，回到原任务。</p>');submit('回到交接本',()=>{content('<h2>下一步从哪一行开始？</h2><div class="fact">离开时的标记 · '+(marked<0?'未标记':a[marked])+'</div><button id="check">调出最新记录</button><div id="latest"></div>')
+let updated=b?['已核实','需重新核实','待办']:['已核实','已核实','待办'],key=b?1:2
+$('check').onclick=()=>{ref=true;$('latest').innerHTML='<div class="box">'+updated.map((x,i)=>a[i]+' · '+jobs[i]+' · '+x).join('<br>')+'</div>'}
+btns(a.map((s,i)=>s+' · '+jobs[i]),(i,s)=>result(ref&&key===i,(ref?'核对过更新':'未看更新')+'，从 '+s+' 恢复。','最新记录中，'+a[key]+' 是第一条未核实事项。'+(ref?'你查看了中断期间的变更。':'断点可能已过时，恢复前先核对最新状态。')))})})}
+function scene(b){
+let facts=b?['两份交接本的版本号不同','组员可能按不同版本工作','如不统一，下一班可能漏掉新增需求','后舱刻意隐瞒了变更']:['前舱说 18C 已换座，清单仍写 18C','清单上的座位与旅客实际位置可能不符','继续按旧座位交接可能找错人','旅客肯定已经取消了需求']
+let names=['已观察到的事实','当前含义','可能的后续影响','没有依据的断言'],order=shuffle([0,1,2,3]),shared=false
+content('<h2>把线索放上推理板</h2><div class="chat">'+(b?'小夏：我的版本是 09:10。小林：我拿的是 09:30，新增了两条留言。':'小林：我看到 18C 的旅客换了位置。小夏：我手上的清单仍写 18C。')+'</div>'+fields(order.map(i=>facts[i]),names)+'<p><button id="sync">向两舱共享差异，请求核实</button></p>')
+$('sync').onclick=()=>{shared=true;$('sync').textContent='✓ 两舱已收到核实请求'}
+submit('锁定推理板',()=>{let a=read(4);if(!a)return;let bad=a.findIndex((x,i)=>x!==order[i]);result(bad===-1&&shared,'分类正确 '+a.filter((x,i)=>x===order[i]).length+' / 4，'+(shared?'已共享差异。':'差异留在自己手中。'),(bad<0?'区分了已知、推断和预测。':'“'+facts[order[bad]]+'”属于'+names[order[bad]]+'。')+(shared?'':'还要通知受影响的两舱核实。'))})}
+function route(b){
+let who=b?'小夏':'小林',seat=b?'16D':'12C',text=b?'接机留言':'转机咨询',ready=false
+content('<h2>把消息送到对的人手里</h2><p>'+seat+' 有一条不紧急的'+text+'，指定由'+who+'跟进。对方正在与旅客交谈。</p><div id="line" class="chat">'+who+'：稍等，我还没法记。</div><div class="row"><button id="call">保留待办，稍后确认能否接收</button></div>'+fields(['接收人'],['小林','小夏','全舱旅客'])+fieldsExtra()+'<label class="field">输入留言的座位号<input id="seat" autocomplete="off" placeholder="例如 10A"></label>')
+function fieldsExtra(){return '<label class="field">留言事项<select id="s1" required><option value="">请选择</option><option value="0">转机咨询</option><option value="1">接机留言</option></select></label>'}
+$('call').onclick=()=>{ready=true;$('line').textContent=who+'：现在可以记录，请讲。'}
+submit('模拟发送',()=>{let a=read(2);if(!a)return;let s=$('seat').value.trim().toUpperCase(),errors=[!ready&&'对方尚未准备好',a[0]!==+b&&'接收人不符',s!==seat&&'座位号不符',a[1]!==+b&&'事项不符'].filter(Boolean)
+result(!errors.length,(ready?'已确认接收条件':'直接发送')+' · '+$('s0').selectedOptions[0].text+' · '+s.slice(0,8)+' · '+$('s1').selectedOptions[0].text,errors.length?errors.join('，')+'。根据紧迫程度选择时机，核对对象与内容。':who+'能记录正确的留言。接下来还要确认对方理解。')})}
+function radio(b){
+let right=b?['16D','接机留言','交接前']:['23A','转机咨询','服务后'],echo=b?['16D','转机咨询','交接后']:['32A','转机咨询','服务后'],original=echo.join(' · '),again=0
+function draw(){content('<h2>内话里的复述一致吗？</h2><div class="box">你的原始记录<br><b>'+right.join(' · ')+'</b></div><div class="chat">小林复述<br><b>'+echo.join(' · ')+'</b></div><p>点出需要纠正的字段。内容一致时，确认理解。</p><div class="row">'+['座位','事项','时机'].map((s,i)=>'<button id="fix'+i+'">'+s+'</button>').join('')+'</div>')
+echo.forEach((_,i)=>$('fix'+i).onclick=()=>{if(echo[i]===right[i]){result(false,'质疑了准确的字段：'+echo[i]+'。','先与原始记录逐项比对，找实际偏差。原复述为 '+original+'。');return}let heard=echo[i]
+content('<h2>发出更正</h2><div class="box">原记录 · '+right.join(' · ')+'</div><div class="chat">小林刚才说的是“'+heard+'”。</div><label>在内话中更正这一项<input id="correction" autocomplete="off" placeholder="只填正确的字段内容"></label>')
+$('correction').focus();submit('发送并请对方重新复述',()=>{let typed=$('correction').value.trim().toUpperCase().replace(/\s+/g,'');if(typed!==right[i])return result(false,'发现了偏差，但发出的更正与原记录不一致。','对方说的是“'+heard+'”，应更正为“'+right[i]+'”。')
+echo[i]=typed;again++;draw();$('play').querySelector('.chat').prepend('已更正。对方再次复述。')})})
+submit('确认理解',()=>{let diff=echo.filter((x,i)=>x!==right[i]);if(diff.length)return result(false,'仍有 '+diff.length+' 处不符就确认了理解。','未纠正的内容为 '+diff.join('、')+'。复述能暴露偏差，还需要你听出并纠正。')
+content('<h2>小林：我明白了，稍后处理。</h2><p>这条记录现在应该放在哪里？</p>');btns(['已理解，待核实执行结果','已完成，归档'],(k,s)=>result(k===0,'纠正 '+again+' 处，归入“'+s+'”。','对方目前只确认了理解，还没有提供执行结果。'))})}draw()}
+function speak(b){
+let statements=b?['小林，我看见新版多出两条未签收留言。','只照旧版交接，可能漏掉这两条。','请一起打开新版，逐条核对签收状态。','你总是漏看更新。']:['乘务长，清单写 12A，刚才复述的是 21A。','我担心我们会把留言交给另一位旅客。','请和我对照原始记录核实一下座位。','反正我觉得不太好。'],chosen=[]
+content('<h2>你会怎样把疑虑说清楚？</h2><div class="chat">资深组员：“刚才已经对过了，先忙别的吧。”</div><p>点选句子组织一段话。再点已选句可撤回。语序不限。</p><div class="chip" id="draft">你的话会显示在这里</div>')
+btns(statements,(i,s)=>{if(chosen.includes(i))chosen=chosen.filter(x=>x!==i);else chosen.push(i);$('draft').textContent=chosen.map(k=>statements[k]).join('')||'尚未组织表达'})
+submit('说出这段话',()=>{let missing=['事实','担忧','明确请求'].filter((x,i)=>!chosen.includes(i))
+if(missing.length||chosen.includes(3))return result(false,'表达中'+(missing.length?'缺少'+missing.join('、'):'夹带笼统评价')+'。','让对方知道你观察到什么、可能有什么影响、具体希望核对什么。避免指责和模糊评价。')
+content('<div class="chat">资深组员：“我听到了，但我还是觉得不用查。”</div><p>关键偏差依旧存在。怎样继续？</p>');btns(['明确说明偏差未消除，按所在单位的程序进一步沟通并跟踪核实','既然对方听到了，就把偏差标为已解决','在群里评价对方的工作态度'],(i,s)=>result(i===0,s,'表达后还要判断问题是否得到解决。对持续存在的偏差应依程序适当升级沟通。'))})}
+
+function schedule(b){
+let busy=b?0:1,plan=[],names=['你','小夏'],tasks=['核对更正信息','传达核对结果','处理常规咨询'],slots=['你 · 现在','小夏 · 现在','你 · 稍后','小夏 · 稍后']
+content('<h2>两人，两个时间窗口</h2><p>先核对，再由同一个人传达核对结果。常规咨询由另一人处理。每人每个时段只能做一件事。</p><div class="fact" id="interrupt">两人暂时都有空。先排一版计划。</div>'+fields(tasks,slots)+'<div id="sched"></div>')
+let first=true
+function timeline(){
+$('sched').className='times'
+$('sched').innerHTML=slots.map((s,i)=>{let list=tasks.filter((_,k)=>$('s'+k).value===String(i));if(!first&&i===busy)list.unshift('接听来电');return '<div class="'+(list.length>1?'conflict':'')+'"><b>'+s+'</b><br>'+(list.join(' / ')||'空闲')+'</div>'}).join('')}
+for(let i=0;i<3;i++)$('s'+i).onchange=timeline
+timeline()
+let button=submit('确认初稿',()=>{let a=read(3);if(!a)return
+if(first){first=false;plan=a;timeline();button.textContent='执行调整后的计划';$('interrupt').textContent='临时中断！'+names[busy]+'现在要接听来电，只能在稍后参与。请重新评估。';$('interrupt').scrollIntoView({block:'nearest'});return}
+let ok=a[0]===1-busy&&a[1]===3-busy&&a[2]===busy+2
+result(ok,tasks.map((x,i)=>x+'由'+slots[a[i]]).join('，')+'。',(plan.some((x,i)=>x!==a[i])?'已调整计划。':'保留了原计划。')+(ok?'先核对再传达，并保留了处理来电的时间。':'来电占用当前窗口。由另一人连续核对和传达，接听者稍后处理咨询。'))})}
+function briefing(b){
+let junior=b?'小林':'小夏',other=b?'小夏':'小林',heard=false,verified=false,senior=false
+let issue=b?'新版交接单多出两条需求':'前后舱对 19C 的负责人理解不同'
+content('<h2>让沉默的人参与简报</h2><div class="chat">'+other+'：“大家照原计划就行。”<br>'+junior+' 想开口，又停了下来。</div><div id="talk"></div>')
+function say(s){$('talk').insertAdjacentHTML('beforeend','<div class="box">'+s+'</div>')}
+btns(['请'+junior+'讲讲看到的具体情况','请'+other+'解释原计划依据','邀请两人一起对照原始记录','收束讨论，明确分工'],k=>{
+if(k===0){if(!heard)say(junior+'：“'+issue+'。”');heard=true}
+if(k===1){if(!senior)say(other+'：“我用的是上一个时间点的记录。”');senior=true}
+if(k===2){if(!heard||!senior)return say('还有人没说出依据，先分别听听。');if(!verified)say('核对结果：'+issue+'。双方同意更新分工。');verified=true}
+if(k===3){if(!verified)return result(false,'未完成双方核实便收束讨论。','邀请双方说明各自的依据，尤其是尚未表达的组员。听到意见后要验证并调整计划。')
+content('<h2>如何宣布决定？</h2><p>'+issue+'。</p>');btns([junior+'更新记录，'+other+'交叉核实，我跟踪两人的回报。','双方都知道了，各自按理解行动。'],(i,s)=>result(i===0,s,'领导者既要让不同意见影响计划，又要明确责任并核实执行。'))}})}
+function fatigue(b){
+let rows=b?['新排班意味着大家都已疲劳','连续几次问同一件已获回复的事','本人说昨晚没睡好','换完任务就能证明适岗']:['小夏两次漏听呼叫','小夏说自己难以集中注意力','她一定故意不回应','她资历浅，所以肯定做不好'],valid=b?[1,2]:[0,1],chosen=new Set()
+content('<h2>哪些信息值得跟进？</h2><p>在观察日志中标出两项具体表现或本人反馈。避免用猜测替对方下结论。</p><div id="signals" class="choices">'+rows.map((s,i)=>'<button id="flag'+i+'">'+s+'</button>').join('')+'</div>')
+rows.forEach((s,i)=>$('flag'+i).onclick=()=>{if(chosen.has(i))chosen.delete(i);else chosen.add(i);$('flag'+i).classList.toggle('selected',chosen.has(i))})
+submit('进行状态沟通',()=>{if(chosen.size!==2||!valid.every(i=>chosen.has(i)))return result(false,'记录了 '+chosen.size+' 条，其中 '+valid.filter(i=>chosen.has(i)).length+' 条有具体依据。','可以核实的是“'+valid.map(k=>rows[k]).join('”和“')+'”。不要通过资历或排班直接认定原因。')
+content('<div class="chat">组员：“我确实很难集中注意力，但我不想拖累大家。”</div><p>如何支持组员？</p>');btns(['了解当前影响，按所在单位的疲劳管理和报告程序处理，协调支持并持续关注','暂时把她的工作分给别人，直接认定问题已解决','请她自行坚持，等航后再说'],(k,s)=>result(!k,s,'疲劳可能影响警觉和沟通。调整负荷只是支持措施，不能代替报告和适岗管理。'))})}
+function evidence(b){
+let logs=b?['小林转述群里 10:00 的消息：已送达。','小夏复制了同一条消息。','10:05 原始签收记录：编号 8，非本次的 9。','10:08 当事组员核实：9 号尚未交付。']:['小林：群里说旅客取消了需求。','群截图：小林转发的同一条消息。','旅客本人：我只改了座位，需求还在。','最新变更记录：需求保留，座位从 12A 改为 14C。']
+let inspected=new Set()
+content('<h2>两个人都这么说，就可靠吗？</h2><p>当前假设 · '+(b?'9 号物品已交付。':'旅客取消了需求。')+' 找到能直接检验它的两类独立证据。</p><div id="logs"></div>')
+let tags=b?['口头转述','群聊副本','原始签收记录','询问经办人']:['同事转述','群聊截图','询问旅客','核对变更记录']
+btns(tags,(i,s)=>{if(!inspected.has(i))$('logs').insertAdjacentHTML('beforeend','<div class="box">'+logs[i]+'</div>');inspected.add(i)})
+submit('更新判断',()=>{let proof=inspected.has(2)&&inspected.has(3),summary='调阅了'+([...inspected].map(i=>tags[i]).join('、')||'零项材料')+'。'
+content('<h2>把新的判断同步给团队</h2>'+$('logs').innerHTML)
+btns([b?'9 号仍待交付，修正状态并跟踪结果。':'更新座位，保留需求并告知接手组员。','维持先前假设，不再跟进。','无法确定，把任务当成已完成。'],(i,s)=>result(!i&&proof,summary+s,(!proof?'独立核查还不够。':'已取得独立信息。')+'两份转述来自同一个来源。'+logs[2]+logs[3]))})}
+function tem(b){
+let events=b?['临时调整分工，现场噪声增大','组员漏传一项通道检查的交接信息','通道已有物品阻挡，影响通行']:['登机高峰，多名旅客同时提出请求','组员中断后漏查一处行李放置情况','一件行李伸入通道，通行受限']
+let tools=['预估干扰，提前明确谁接手','查出漏项，纠正后交叉核实','依适用程序处理受阻状态并核实恢复'],types=['威胁','差错','非理想客舱状态'],pos=0,choices=[],trace=[]
+function turn(){content('<h2>事件卡 '+(pos+1)+' / 3</h2><p>这是同一案例的三个定格画面。每张独立判断，按当下已经出现的问题选择防线。</p><div class="fact">'+events[pos]+'</div>'+fields(['事件性质'],types)+'<p>打出一张防线卡</p>')
+btns(tools,(i,s)=>{let a=read(1);if(!a)return;choices.push([a[0],i]);trace.push(types[a[0]]+' → '+s)
+if(++pos<3)return turn()
+let errors=choices.map(([a,c],k)=>a===k&&c===k?'':'第 '+(k+1)+' 张是'+types[k]+'，应'+tools[k]).filter(Boolean)
+result(!errors.length,'匹配 '+(3-errors.length)+' / 3 组。'+trace.join('。'),errors.join('。')||'区分了外部条件、人的漏项和已经影响安全裕度的客舱状态。此处只练习概念辨析，具体动作遵循现行程序。')})}turn()}
+function finalFlight(b){
+let seat=b?'28D':'17A',wrong=b?'28B':'17C',owner=b?'小夏':'小林',other=b?'小林':'小夏',errors=[],actions=[],who='',checked=false
+content('<h2>交接前的最后一次更新</h2><p>你在巡航阶段主持一次组内任务交接。'+owner+'已空闲，'+other+'正在接听电话。两份记录对一条旅客留言的座位号记载不同。</p><div class="chat">'+other+'：“上一个版本是 '+wrong+'，应该不用改。”</div><div id="clue"></div>')
+btns(['邀请经办人出示最新原始记录','先按旧版分配'],k=>{checked=!k;if(k)errors.push('未先核实版本');actions.push(k?'沿用旧版':'核实版本');plan()})
+function plan(){
+content('<h2>安排下一步</h2><div class="box">'+(checked?'经办人：“最新记录写的是 '+seat+'，旅客已确认。”':'队友按旧版准备交接。此时旅客本人传来更正，最新座位是 '+seat+'。')+'</div>'+fields(['由谁更新留言？'],['小林','小夏','两人各做一份'])+'<p>注意谁仍在接听电话。</p>')
+submit('发给组员',()=>{let a=read(1);if(!a)return;who=['小林','小夏','两人'][a[0]];if(who!==owner)errors.push('未明确委派给空闲者');actions.push('指派'+who)
+content('<h2>听见回报</h2><div class="chat">'+who+'：“我核对的是 '+wrong+'，准备更新。”</div><p>可回查最新座位 <b>'+seat+'</b>。请选择回应。</p>');btns(['指出座位不符，要求再次复述','对方已回话，直接确认'],k=>{if(k)errors.push('接受了错误座位');actions.push(k?'接受错读':'提出纠正')
+content('<h2>关掉交接单之前</h2><div class="chat">'+(k?'接手组员发现座位仍有差异，要求复核。':'队友：“更正为 '+seat+'，现在准备录入。”')+'</div>');btns(['核实最终记录及接收方理解，再向相关人员更新','已听到回复，直接归档'],i=>{if(i)errors.push('没有核实最终结果');actions.push(i?'直接归档':'复核并共享')
+content('<h2>留下最后一条交接记录</h2><div class="timeline">'+actions.map(a=>'<span>'+a+'</span>').join('')+'</div><div class="chat">接手组员：“我看到两条记录，一条是 '+wrong+'，一条是 '+seat+'。请告诉我采用哪条，由谁核实。”</div><button id="sourceBtn">回查旅客确认的原始记录</button><div id="srcBox"></div><label class="field">最终座位<input id="handover" autocomplete="off"></label>'+fields(['任务负责人'],['小林','小夏']))
+$('sourceBtn').onclick=()=>$('srcBox').innerHTML='<div class="box">旅客确认 · '+seat+'　当时空闲的组员 · '+owner+'</div>'
+submit('交接并结束航段',()=>{let a=read(1);if(!a)return;if($('handover').value.trim().toUpperCase()!==seat||['小林','小夏'][a[0]]!==owner)errors.push('最终座位或负责人不符');result(!errors.length,actions.join(' → ')+'。',errors.length?'需要重练：'+errors.join('、')+'。即使最后有人补救，也要复盘前面漏掉的环节。':'接手组员回报，最新记录与座位 '+seat+' 一致。你核实了来源、负荷、理解与执行结果。')})})})})}
+}
+const games=[dispatch,memory,scene,route,radio,speak,schedule,briefing,fatigue,evidence,tem,finalFlight]
+
+function book(){show('<div class="row block"><h2>我的 CRM 知识手册 · '+lessons.filter((_,i)=>state(i).a).length+' / 12</h2><button onclick="print()">打印已学内容</button></div><div id="cards">'+lessons.map((l,i)=>'<article class="card">'+(state(i).a?knowledge(i):'<small>第 '+num(i)+' 关 · 初试后解锁</small><h3>'+l[0]+'</h3>')+'<div class="foot"><button onclick="start('+i+')">去练习</button></div></article>').join('')+'</div>'+source)}
+function report(){
+show('<div class="row block"><h2>航后复盘 · '+total()+' / 12 关完成</h2><button onclick="download()">下载个人复盘</button></div><section class="card"><h3>五类胜任力 · 练习覆盖</h3><p>下列数字表示各主主题已完成的新情景数量，不是个人能力评分。</p>'+domains.map((d,k)=>{let ids=lessons.map((l,i)=>l[2]===k?i:-1).filter(i=>i>=0),n=ids.filter(done).length;return '<div class="row block"><b>'+d+'</b>'+n+' / '+ids.length+'</div><div class="bar"><div style="width:'+n/ids.length*100+'%"></div></div>'}).join('')+'</section><div class="block"><h3>我的选择与反馈</h3></div>'+lessons.map((l,i)=>{let r=state(i);return '<details class="card"><summary>'+num(i)+'　'+l[0]+' · '+(done(i)?'已完成':r.a?'练习中':'未体验')+'</summary>'+['a','b'].map((k)=>'<h3>'+(k==='a'?'初试':'新情景')+'</h3>'+(r[k]||[]).map(x=>'<div class="box">'+historyText(x)+'<p>'+esc(x.why)+'</p></div>').join('')).join('')+'<p>'+l[7]+'</p><button onclick="start('+i+')">练习本关</button></details>'}).join('')+'<section class="card"><h3>教员带练 · 三人换位</h3><p>一人扮演乘务长，一人报告不同版本的留言，观察员记录原话。加入一次临时打断，再换角练习。谁提出了有效问题？哪句回报改变了决定？任务被打断后，谁核实了结果？</p><textarea id="reflection" placeholder="写下下一次想尝试的具体行为。请勿输入真实航班、旅客或人员信息。">'+esc(data.note||'')+'</textarea><p class="muted">'+(saved?'记录仅保存在本浏览器。共用设备请先下载，再清空个人进度。':'本机存档不可用，请在关闭网页前下载记录。')+'</p><div class="row"><button onclick="clearData()">清空个人进度</button><button class="go" onclick="home()">返回航线</button></div></section>'+source)
+$('reflection').oninput=e=>{data.note=e.target.value;save()}}
+function clearData(){if(confirm('确认清空本课程的练习记录与心得？')){data={};save();home()}}
+function download(){
+let s='同一趟航班 · CRM 个人复盘（仅供教学讨论）\n'+total()+' / 12 关完成\n'
+lessons.forEach((l,i)=>{let r=state(i);s+='\n'+num(i)+' '+l[0]+' · '+domains[l[2]]+'\n';for(let k of ['a','b'])for(let x of r[k]||[])s+=(k==='a'?'初试':'新情景')+' · '+(x.ok?'达成':'待改进')+' · '+x.desc+'\n'+x.why+'\n';if(r.a)s+=l[5]+'\n'+l[6]+'\n思考：'+l[7]+'\n'})
+s+='\n个人心得：'+(data.note||'')+'\n'+source.replace(/<[^>]*>/g,'')
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',s],{type:'text/plain;charset=utf-8'}));a.download='同一趟航班-学习复盘.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)}
+home()
+</script></html>
+
