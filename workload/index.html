@@ -30,8 +30,8 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 .game .litseat .ticket small{font-size:10px}
 .game .seat.pin:before{content:'★';font-size:11px;left:-4px;bottom:auto;top:-6px;padding:2px;color:#ffe894}
 @media(max-width:360px){.game .seat{padding:0;margin-inline:1px}.game .seat .ticket{font-size:11px}.game .litseat .ticket small{font-size:9px}}
-.direct{width:100%;color:#095b64;background:#d7f6ef;padding:11px;margin-top:-4px}.actions .guide{box-shadow:inset 0 0 0 3px #ffac1a;background:#ffe6a4}.actions button:last-child{flex:1.24}.actions button{font-size:clamp(12px,3.6vw,14px)}#modal .list{max-height:39svh}#modal .history{max-height:16svh}#modal .task button{font-weight:800;background:#12665e;color:white}
-.priority{display:flex;height:34px;align-items:center;gap:4px;color:#fff;font-size:13px;justify-content:center}.priority button{display:flex;align-items:center;justify-content:center;min-width:0;flex:1;padding:3px;height:100%;color:#123659;border-radius:9px;max-width:84px}.priority .selected{background:#ffda69}.priority b{margin-right:4px}.priority span{color:#b1d5ed}@media(max-height:670px){.priority{height:28px;font-size:12px}.game .seat .ticket small{font-size:9px}.game .seat{margin-block:1px}}#flash{top:6%;font-size:13px}.game .seat.angry{background:#b62435;color:white;box-shadow:0 2px #801427;outline:1px solid #fa8a7f}.game .seat.angry:after{content:"😠";font-size:clamp(13px,2.5vh,19px);position:absolute;top:-4px;right:-4px;line-height:1;z-index:2}.game .seat.angry .ticket svg{margin-top:7px;max-height:64%}.priority .hot{background:#b62435;color:#fff}.game .seat.angry .ticket small{color:#ffebd5}.game .seat.angry .ticket{justify-content:space-evenly}@media(max-height:680px){.game .seat.angry:after{font-size:12px;top:-5px;right:-3px}}
+.direct{width:100%;color:#095b64;background:#d7f6ef;padding:11px;margin-top:-4px}.actions .guide{box-shadow:inset 0 0 0 3px #ffac1a;background:#ffe6a4}.actions button{font-size:clamp(12px,3.6vw,14px)}#modal .list{max-height:39svh}#modal .history{max-height:16svh}#modal .task button{font-weight:800;background:#12665e;color:white}
+.priority{display:flex;height:34px;align-items:center;gap:4px;color:#fff;font-size:13px;justify-content:center}.priority b{margin-right:4px}.priority span{color:#b1d5ed}@media(max-height:670px){.priority{height:28px;font-size:12px}.game .seat .ticket small{font-size:9px}.game .seat{margin-block:1px}}#flash{top:6%;font-size:13px}.game .seat.angry{background:#b62435;color:white;box-shadow:0 2px #801427;outline:1px solid #fa8a7f}.game .seat.angry:after{content:"😠";font-size:clamp(13px,2.5vh,19px);position:absolute;top:-4px;right:-4px;line-height:1;z-index:2}.game .seat.angry .ticket svg{margin-top:7px;max-height:64%}.priority .waitInfo{display:flex;flex:1;min-width:0;max-width:122px;align-items:center;justify-content:center;gap:3px;color:#e3faf8;background:#23536f;border-radius:7px;height:88%;font-variant-numeric:tabular-nums}.priority .waitInfo small{font-size:11px;color:inherit;white-space:nowrap}.priority .waiting{color:#ffe399;background:#614721}.priority .hot{background:#b62435;color:#fff}@media(max-width:360px){.priority .waitInfo{gap:1px}.priority .waitInfo small{font-size:10px}.priority b{margin-right:0}}.game .seat.angry .ticket small{color:#ffebd5}.game .seat.angry .ticket{justify-content:space-evenly}@media(max-height:680px){.game .seat.angry:after{font-size:12px;top:-5px;right:-3px}}
 .verdict{background:#103c63;color:white;padding:18px 16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}.verdict h2{color:#ffda74;margin-top:3px}.verdict div:last-child{text-align:right}.verdict small{color:#d9f4fc;display:block;font-size:12px}.verdict b{font-size:22px}
 #assist:disabled,#ask:disabled{opacity:1;background:#adbfcd;color:#304760;box-shadow:none;cursor:default;transform:none}#ask:not(:disabled){background:#ffdb56;color:#402f05;box-shadow:0 2px #c88a19}
 .zones .seats:after{content:"";position:absolute;inset:33.333% 0 auto;height:33.333%;box-sizing:border-box;pointer-events:none;border-radius:12px;z-index:2;display:none;border:2px solid #dd2539;background:#ff273313;box-shadow:inset 0 0 18px #ff293f80}
@@ -200,7 +200,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。托盘能装两件。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」和「果汁」，再点 4A 和 4J。一趟送两件，每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等得最久的旅客会生气，最多同时显示两位。遇到内话中断，留意自己刚才做到哪里。')}
- <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。查看任务、交接和核实期间暂停计时。中断后点「续办」。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
+ <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。中断后点「续办」。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
  ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
 function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>你已经很努力了</h2>
@@ -225,7 +225,7 @@ function emptySeat(){if(team()&&supportTask())toast('座位不符，请核对交
 function drawRows(){
  return rep(36,n=>{
  const seat=(1+Math.floor(n/4))+'ACJL'[n%4],j=g.jobs.find(x=>x.seat===seat)
- return '<button data-seat="'+seat+'" class="seat" '+(j?'id="j'+j.id+'" data-id="'+j.id+'" onclick="seatClick('+j.id+')"':'aria-label="'+seat+' 暂无需求" onclick="emptySeat()"')+'><span class="face">'+avatar((n*3+Math.floor(n/4))%8+3)+'</span><span class="ticket"><span>'+seat+'</span></span></button>'
+ return '<button data-seat="'+seat+'" class="seat" '+(j?'id="j'+j.id+'" data-id="'+j.id+'" onclick="touchSeat('+j.id+')"':'aria-label="'+seat+' 暂无需求" onclick="emptySeat()"')+'><span class="face">'+avatar((n*3+Math.floor(n/4))%8+3)+'</span><span class="ticket"><span>'+seat+'</span></span></button>'
  })
 }
 const zone=j=>Number(j.seat[0])<=3?1:Number(j.seat[0])>=7?2:0
@@ -242,14 +242,19 @@ function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并
 const stages=['排','时','帮','分','求','查','验','复']
 const team=()=>g.r===2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
 function make(r){
- const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:at):at,seat,k,s:'open',who:0,rank:id}))
+ const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:at):at,seat,k,s:'open',who:0}))
  return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?2:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,book:null,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
 function launch(r){g=db.live=make(r);db.page='play';sound();mount(false)}
 function retryTeam(){db.b=null;brief(2)}
 function note(s,d=2.3){g.notice=s;g.ends=g.t+d}
 function mark(k,desc){g.chance[k]=true;g.log[k].push(Math.floor(g.t)+' 秒 · '+desc);}
-function sorted(){return openJobs().sort((a,b)=>a.rank-b.rank)}
+function sorted(){return openJobs().sort((a,b)=>a.at-b.at||a.id-b.id)}
+function priorityChoice(j){
+ if(g.t<warmEnd)return false
+ const list=sorted().filter(x=>!committed(x))
+ return list.includes(j)&&list.length>1&&(angry(j)||(j.at===list[0].at&&j.at<list[list.length-1].at))
+}
 function committed(j){return my().busy?.id===j.id||g.queue.some(a=>a.id===j.id)}
 function activeJobs(i){return g.jobs.filter(j=>j.who===i&&['queue','get','give','hand'].includes(j.s))}
 function alerts(){return g.jobs.filter(j=>j.s==='report')}
@@ -288,9 +293,9 @@ function touchSeat(id){
  if(j.s!=='open'){note('正在处理 '+taskName(j));return}
  g.focus=id
  let b=my().busy,has=g.tray.includes(j.k)||b?.k===j.k||g.queue.some(a=>a.k===j.k)
- if(!has){if(j.taken)toast('物品不符 · '+j.seat+' 需要'+caps[j.k]);if(team()&&outgoing().length>=2&&!committed(j))rank(j.id,null,true);note(j.seat+' 需要'+caps[j.k]+'，点'+(j.k===2?'下方':'上方')+caps[j.k]+'，再点座位');return}
+ if(!has){if(j.taken)toast('物品不符 · '+j.seat+' 需要'+caps[j.k]);note(j.seat+' 需要'+caps[j.k]+'，点'+(j.k===2?'下方':'上方')+caps[j.k]+'，再点座位');return}
  if(b?.type==='walk'&&b.id===id||g.queue.some(a=>a.id===id))return
- j.fastTrack=angry(j)&&openJobs().some(x=>x!==j&&!committed(x));g.queue.push({type:'walk',id});note('已排入取送 · '+taskName(j),1.4);sound()
+ j.fastTrack=priorityChoice(j);g.queue.push({type:'walk',id});note('已排入取送 · '+taskName(j),1.4);sound()
 }
 function move(p,y,dt){let dist=y-p.y,speed=.72*dt;p.y+=Math.sign(dist)*Math.min(Math.abs(dist),speed);return Math.abs(dist)<=speed}
 // All cabin zones share the same two visible positions, even for hidden orders.
@@ -421,28 +426,10 @@ function mount(resume){
  </div>
  <div class="lead"><div id="hint" class="hint"></div>
  ${team()?`<div class="priority" id="priority"></div><div class="pair">${[1,0,2].map(i=>'<div class="crew" id="u'+i+'"></div>').join('')}</div>
- <div class="actions"><button onclick="board()" id="plan">我的任务</button><button onclick="help()" id="ask">寻求帮助</button><button id="assist" onclick="assist()">主动帮助</button></div>`:`<div class="row" style="color:white;justify-content:center;font-size:13px;min-height:33px">点物品取用　→　点亮起的座位交付</div>`}
+ <div class="actions"><button onclick="help()" id="ask">寻求帮助</button><button id="assist" onclick="assist()">主动帮助</button></div>`:`<div class="row" style="color:white;justify-content:center;font-size:13px;min-height:33px">点物品取用　→　点亮起的座位交付</div>`}
  </div>`
 
  tick(0);paint();if(resume)pauseGame();last=performance.now();stamp=g.t;save();frame=requestAnimationFrame(loop)
-}
-let noTap=0
-function seatClick(i){if(performance.now()>noTap)touchSeat(i)}
-function draggable(el,selector,get,drop){
- let x,y,ghost,over,pointer=null
- function end(e,cancel=false){
-  if(e?.pointerId!==pointer)return
-  if(ghost){ghost.remove();ghost=null;noTap=performance.now()+90;over?.classList.remove('over');if(!cancel&&over&&el.isConnected&&!inCall())drop(over)}
-  pointer=over=null
- }
- el.onpointerdown=e=>{if(!e.isPrimary||!get())return;pointer=e.pointerId;x=e.clientX;y=e.clientY;el.setPointerCapture(pointer)}
- el.onpointermove=e=>{
-  if(pointer!==e.pointerId||(!ghost&&Math.hypot(x-e.clientX,y-e.clientY)<10))return
-  if(!ghost){ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=get();document.body.append(ghost)}
-  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
-  over?.classList.remove('over');over=document.elementFromPoint(e.clientX,e.clientY)?.closest(selector);over?.classList.add('over')
- }
- el.onpointerup=e=>end(e);el.onpointercancel=el.onlostpointercapture=e=>end(e,true);el.oncontextmenu=e=>e.preventDefault()
 }
 function paint(){
  let sec=Math.ceil(duration-g.t),done=g.jobs.filter(j=>j.s==='done').length,alert=alerts(),next=sorted(),a=my().busy
@@ -473,8 +460,8 @@ function paint(){
  if(inCall()){txt='内话 · “请留意客舱需求变化。”　'+Math.ceil(g.callEnd-g.t)+' 秒';click=null}
  let h=$('hint');if(h.dataset.text!==txt){h.dataset.text=txt;h.innerHTML=ico(click?'right':'info',17)+txt;h.className='hint'+(click?' action':'');h.onclick=click;h.tabIndex=click?0:-1;h.onkeydown=e=>{if(click&&e.key==='Enter')click()}}
  for(let j of g.jobs){
-  let el=$('j'+j.id),u=j.s==='open',age=g.t-j.at,open=!privateJob(j)&&!j.taken&&released(j)&&(j.s!=='done'||g.t-j.when<.65),pin=open&&u&&next[0]===j&&j.rank<0,flag=j.s==='report'
-  let cls='seat '+(g.stopped&&j.id===g.book?'alert':!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(g.t<warmEnd||age<5?'':angry(j)?'angry':'wait'):'mine')+((open&&g.focus===j.id&&u)?' focus':'')+(pin?' pin':'')
+  let el=$('j'+j.id),u=j.s==='open',age=g.t-j.at,open=!privateJob(j)&&!j.taken&&released(j)&&(j.s!=='done'||g.t-j.when<.65),flag=j.s==='report'
+  let cls='seat '+(g.stopped&&j.id===g.book?'alert':!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(g.t<warmEnd||age<5?'':angry(j)?'angry':'wait'):'mine')+((open&&g.focus===j.id&&u)?' focus':'')
   let mood=team()&&zone(j)&&angry(j)
   if(mood)cls+=' angry mood'
   let id=cls+j.s+j.who+j.k+g.stopped+open
@@ -510,16 +497,16 @@ function paint(){
  }
  for(let k=0;k<3;k++)$('s'+k).classList.toggle('active',g.queue.some(q=>q.k===k)||a?.k===k)
  if(team()){
-  let strip=$('priority'),tasks=next.filter(j=>!committed(j)),stamp=tasks.map(j=>j.id+'_'+j.rank+'_'+j.k+angry(j)).join(',')
+  let strip=$('priority'),tasks=next.filter(j=>!committed(j)),stamp=tasks.length+':'+tasks.slice(0,2).map(j=>j.id+'_'+Math.floor(g.t-j.at)+'_'+j.k+angry(j)).join(',')
   if(g.t<warmEnd){
    if(done===2){if(strip.dataset.queue!=='complete'){strip.dataset.queue='complete';strip.innerHTML='<b>高效管理时间</b>　接下来留意中舱需求'}}
    else if(strip.dataset.queue!=='tray'){strip.dataset.queue='tray';strip.innerHTML='<b>托盘练习</b>　4A 水　＋　4J 果汁'}
   }else if(strip.dataset.queue!==stamp){
    strip.dataset.queue=stamp
-   strip.innerHTML=tasks.length?'<b>'+(tasks.length>1?'优先安排':'我的待办')+'</b>'+tasks.slice(0,3).map(j=>'<button class="'+(j.rank<0&&j===tasks[0]?'selected':angry(j)?'hot':'')+'" onclick="rank('+j.id+',null,true)">'+(j.rank<0&&j===tasks[0]?'★':'')+j.seat+art(gift(j.k),20)+'</button>').join('')+(tasks.length>3?btn('+'+(tasks.length-3),'board()',''):''):'<span>暂无待安排任务</span>'
+   strip.innerHTML=tasks.length?'<b>优先安排</b>'+tasks.slice(0,2).map(j=>'<span class="waitInfo '+(angry(j)?'hot':g.t-j.at>=5?'waiting':'')+'"><strong>'+j.seat+'</strong>'+art(gift(j.k),18)+'<small>已等 '+Math.floor(g.t-j.at)+'秒</small></span>').join('')+(tasks.length>2?'<span>+'+(tasks.length-2)+'</span>':''):'<span>暂无待安排任务</span>'
   }
   $('assist').disabled=g.t<warmEnd
-  $('plan').textContent='我的任务 '+next.length
+
   let onDuty=assigned();$('ask').textContent=onDuty?onDuty.seat+(onDuty.s==='report'?' 待核实':' 委派中'):'寻求帮助'
   $('ask').disabled=!readyHelp();$('ask').classList.toggle('support',readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
  }
@@ -539,26 +526,12 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play')return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>':'')+btn('回到客舱','hide()'))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
 
 function panelTitle(s){return '<div class="between"><h2>'+s+'</h2>'+btn('×','hide()','close')+'</div>'}
-function board(){
- pick=0
- let list=sorted(),q=alerts()
- show('board',panelTitle("我的任务")+(g.log[0].length?'<div class="note teal">已更新顺序。'+(list[0]?'先处理 '+taskName(list[0])+'，或交给有空的同事。':'继续跟踪已分配的工作。')+'</div>':'<div class="note">待办按到达时间排列。可拖动排序或指定优先座位。</div>')+'<div class="list">'+(list.length?list.map((j,i)=>'<div class="task '+(!i&&j.rank<0?'top':'')+'" data-rank="'+j.id+'"><span class="grab">⠿</span>'+art(gift(j.k),30)+'<div class="grow"><b>'+taskName(j)+'</b><small>等待 '+Math.floor(g.t-j.at)+' 秒</small></div>'+btn('优先','rank('+j.id+')','')+'</div>').join(''):'<div class="note teal">当前没有个人待办。</div>')+q.map(j=>'<div class="task">'+art(gift(j.k),29)+'<div class="grow">'+taskName(j)+'<small>'+members[j.who]+' · 旅客仍在等待</small></div>'+btn('核实','inspect('+j.id+')','')+'</div>').join('')+'</div><p class="small">执行中 '+g.jobs.filter(j=>['get','give','hand'].includes(j.s)).length+' 项 · 待核对 '+alerts().length+' 项 · 查看时暂停计时</p>'+historyPanel()+(g.log[0].length&&readyHelp()&&!g.log[4].length?btn('寻求帮助 · 交接一项任务','help()'):'')+btn(!g.log[0].length&&list.length>1?'稍后规划':'回到客舱','hide()',g.log[0].length?'sea':''))
- modal.querySelectorAll('[data-rank]').forEach(el=>draggable(el.firstChild,'[data-rank]',()=>taskName(g.jobs[el.dataset.rank]),b=>rank(+el.dataset.rank,+b.dataset.rank)))
-}
-function rank(id,to,quick=false){
- let list=sorted(),j=g.jobs[id],i=list.indexOf(j),k=to==null?0:list.indexOf(g.jobs[to])
- if(i<0||k<0||k===i&&to!=null)return
- list.splice(i,1);list.splice(k,0,j);list.forEach((v,z)=>v.rank=z-60)
- if(list.length>1&&(!g.log[0].length||k!==i))priorityCredit(list[0],'优先安排 '+list[0].seat)
- g.focus=list[0].id;save();if(quick){sound(650);paint()}else board()
-}
-
 function historyPanel(){
  let logs=g.jobs.filter(j=>!privateJob(j)&&j.who&&(j.s==='done'||j.passed)).sort((a,b)=>(b.when??99)-(a.when??99))
  return logs.length?'<details><summary>组员交付记录 · '+g.verified+' 项已收到</summary><div class="history">'+logs.map(j=>'<p>'+members[j.who]+' · '+taskName(j)+' · '+(j.s==='done'?Math.floor(j.when)+' 秒 已收到':j.s==='report'?'待核实':'执行中')+'</p>').join('')+'</div></details>':''
@@ -597,7 +570,7 @@ function judge(yes){
  let {id,said}=exchange,j=g.jobs[id],ok=j.seat===said
  if(!yes){if(!ok)readback('fix');else readback('again');return}
  if(ok)return commitHandoff(false)
- g.fails++;j.rank=-1000-g.t;g.focus=id
+ g.fails++;g.focus=id
  show('miss',panelTitle('原旅客仍在等待')+'<p class="note">对方复述的是 '+said+'，实际需求是 '+taskName(j)+'。本次交接未完成，原任务仍留在你的待办中。</p>'+btn('重新核对','readback()')+btn('回到客舱','hide()',''));save()
 }
 function commitHandoff(fixed){
@@ -605,7 +578,7 @@ function commitHandoff(fixed){
  let {id,i,said}=exchange,j=g.jobs[id]
  if(!outgoing().includes(j)||fixed!==(said!==j.seat))return
  exchange=null
- j.fastTrack=angry(j)&&outgoing().length>1;j.who=i;j.s='queue';j.order=g.t;j.doubleCheck=g.jobs.filter(x=>x.passed).length===1;j.passed=true;g.readOnce=true
+ j.fastTrack=priorityChoice(j);j.who=i;j.s='queue';j.order=g.t;j.doubleCheck=g.jobs.filter(x=>x.passed).length===1;j.passed=true;g.readOnce=true
  if(g.focus===id)g.focus=null
  if(g.book===id)g.book=null
  if(fixed)g.checked++
@@ -628,7 +601,7 @@ function takeDialog(j){
 function acceptJob(id){
  let j=g.jobs[id]
  if(layer!=='take'||!backJobs().includes(j))return hide()
- j.taken=j.who;j.s='open';j.who=0;j.rank=-100-g.t;g.focus=id
+ j.taken=j.who;j.s='open';j.who=0;g.focus=id
  hide();note('已接手 '+taskName(j)+' · 请亲自取送',3);toast('请给 '+j.seat+' 送'+caps[j.k]);paint();save()
 }
 function inspect(id){
@@ -644,7 +617,7 @@ function redeliver(id){
 }
 
 const rubric=[
- ['规划任务，确定优先顺序','先查看全局，结合时间和任务条件排出先后，再跟踪计划。','可在多项待办中先送达红色生气旅客，也可以先安排任务顺序。同一项只记一次。'],
+ ['规划任务，确定优先顺序','先查看全局，结合时间和任务条件排出先后，再跟踪计划。','多项待办中，优先处理等待最久或已生气的旅客。若所有人等待时间相同且无人发怒，本次不计。亲自送达或委派送达后计入。'],
  ['高效管理时间','把可以一起完成的工作安排在同一次往返，减少重复走动。','从同一厨房连续点取两件物品，再依次交给两名旅客。'],
  ['主动帮助','关注同事的工作量，自己有余力时主动分担。','同事有任务积压时，点「主动帮助」确认接手并完成取送。'],
  ['委派任务','说清交给谁、做什么、何时完成、怎样反馈。','选择待办并核对复述，交接成功后组员自动接单。'],
@@ -654,7 +627,7 @@ const rubric=[
  ['处理中断并恢复工作','从最近一次已核实的步骤恢复，留意中断期间的变化。','内话结束后点「续办」，找回中断前的工作。']]
 function finish(){
  let j=g.jobs,b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
- db.live=null;sound(980,.4);document.querySelectorAll('.ghost').forEach(x=>x.remove())
+ db.live=null;sound(980,.4)
  if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
 }
 const grade=n=>n>target?'你太棒了':n===target?'不错哟':n>=target/2?'再接再厉':'需努力'
