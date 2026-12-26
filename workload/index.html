@@ -33,7 +33,22 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 .direct{width:100%;color:#095b64;background:#d7f6ef;padding:11px;margin-top:-4px}.actions .guide{box-shadow:inset 0 0 0 3px #ffac1a;background:#ffe6a4}.actions button:last-child{flex:1.24}.actions button{font-size:clamp(12px,3.6vw,14px)}#modal .list{max-height:39svh}#modal .history{max-height:16svh}#modal .task button{font-weight:800;background:#12665e;color:white}
 .priority{display:flex;height:34px;align-items:center;gap:4px;color:#fff;font-size:13px;justify-content:center}.priority button{display:flex;align-items:center;justify-content:center;min-width:0;flex:1;padding:3px;height:100%;color:#123659;border-radius:9px;max-width:84px}.priority .selected{background:#ffda69}.priority b{margin-right:4px}.priority span{color:#b1d5ed}@media(max-height:670px){.priority{height:28px;font-size:12px}.game .seat .ticket small{font-size:9px}.game .seat{margin-block:1px}}#flash{top:6%;font-size:13px}.game .seat.angry{background:#b62435;color:white;box-shadow:0 2px #801427;outline:1px solid #fa8a7f}.game .seat.angry:after{content:"😠";font-size:clamp(13px,2.5vh,19px);position:absolute;top:-4px;right:-4px;line-height:1;z-index:2}.game .seat.angry .ticket svg{margin-top:7px;max-height:64%}.priority .hot{background:#b62435;color:#fff}.game .seat.angry .ticket small{color:#ffebd5}.game .seat.angry .ticket{justify-content:space-evenly}@media(max-height:680px){.game .seat.angry:after{font-size:12px;top:-5px;right:-3px}}
 .verdict{background:#103c63;color:white;padding:18px 16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}.verdict h2{color:#ffda74;margin-top:3px}.verdict div:last-child{text-align:right}.verdict small{color:#d9f4fc;display:block;font-size:12px}.verdict b{font-size:22px}
-#ask:disabled{opacity:1;background:#adbfcd;color:#304760;box-shadow:none;cursor:default;transform:none}#ask:not(:disabled){background:#ffdb56;color:#402f05;box-shadow:0 2px #c88a19}</style></head>
+#ask:disabled{opacity:1;background:#adbfcd;color:#304760;box-shadow:none;cursor:default;transform:none}#ask:not(:disabled){background:#ffdb56;color:#402f05;box-shadow:0 2px #c88a19}
+.zones .seats:after{content:"";position:absolute;inset:33.333% 0 auto;height:33.333%;box-sizing:border-box;pointer-events:none;border-radius:12px;z-index:2;display:none;border:2px solid #dd2539;background:#ff273313;box-shadow:inset 0 0 18px #ff293f80}
+.zones .seats.midRush:after,.zones .seats.aftRush:after{display:block;animation:zoneGlow 1.5s ease-in-out infinite}
+.zones .seats.aftRush:after{top:66.666%}
+@keyframes zoneGlow{50%{opacity:.26}}
+.actions button.guide{animation:helpGlow 1.5s ease-in-out infinite}
+@keyframes helpGlow{50%{background:#fff5cb;box-shadow:inset 0 0 0 3px #f07a22,0 0 10px #ffbc3b}}
+.runner.calling{z-index:5}
+.runner.calling:after{content:"我要帮助";position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#bd2037;color:white;font:bold 12px/20px sans-serif;border:1px solid white;border-radius:10px;padding:0 6px}
+.runner.l2.calling:after{left:-32%}
+.runner.calling.low:after{bottom:auto;top:calc(100% + 14px)}
+.game .seat.mood .face{visibility:hidden}
+.game .seat.mood:after{inset:0 auto 0 1px;width:52%;display:grid;place-items:center}
+.game .seat.mood:nth-child(4n+3):after,.game .seat.mood:nth-child(4n+4):after{left:auto;right:1px}
+@media(prefers-reduced-motion:reduce){.zones .seats:after,.actions button.guide{animation:none!important}}
+</style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
 
@@ -394,22 +409,31 @@ function paint(){
  else if(team()&&backJobs().length){txt='小夏：“我忙不过来啦！”　后舱还有 '+activeJobs(2).length+' 项'}
  else if(alert.length){txt=alert[0].seat+' 旅客：“我还没有收到。”　核实回报';click=()=>inspect(alert[0].id)}
  else if(team()&&spare().length&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
- if(team()){for(const [id,fn] of [['ask',help],['assist',assist]])$(id).classList.toggle('guide',fn===assist?backJobs().length>0:click===fn)}
+ let aftRush=team()&&backJobs().length>0
+ let midRush=team()&&g.t<30&&next.length>=2
+ if(team()){
+  $('map').classList.toggle('midRush',midRush)
+  $('map').classList.toggle('aftRush',aftRush)
+  $('ask').classList.toggle('guide',readyHelp()&&next.length>=2&&!aftRush&&!supportTask())
+  $('assist').classList.toggle('guide',aftRush)
+ }
  if(inCall()){txt='内话 · “请留意客舱需求变化。”　'+Math.ceil(g.callEnd-g.t)+' 秒';click=null}
  let h=$('hint');if(h.dataset.text!==txt){h.dataset.text=txt;h.innerHTML=ico(click?'right':'info',17)+txt;h.className='hint'+(click?' action':'');h.onclick=click;h.tabIndex=click?0:-1;h.onkeydown=e=>{if(click&&e.key==='Enter')click()}}
  for(let j of g.jobs){
   let el=$('j'+j.id),u=j.s==='open',age=g.t-j.at,open=!privateJob(j)&&!j.taken&&released(j)&&(j.s!=='done'||g.t-j.when<.65),pin=open&&u&&next[0]===j&&j.rank<0,flag=j.s==='report'
   let cls='seat '+(g.stopped&&j.id===g.book?'alert':!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(age<5?'':age<10?'wait':'angry'):'mine')+((open&&g.focus===j.id&&u)?' focus':'')+(pin?' pin':'')
+  let mood=team()&&zone(j)&&pending(j)&&age>=10
+  if(mood)cls+=' angry mood'
   let id=cls+j.s+j.who+j.k+g.stopped+open
   if(el.dataset.draw===id)continue
   el.dataset.draw=id;el.className=cls;el.classList.toggle('litseat',open)
   let sub=!open?'':angry(j)?'生气':g.stopped&&j.id===g.book?'中断':j.s==='report'?'核实':j.s==='done'?'':j.s==='queue'?members[j.who]:j.who?members[j.who]:j.s==='hand'?'交付':u&&team()?'我':''
   el.lastChild.innerHTML='<span>'+j.seat+(sub?'<small>'+sub+'</small>':'')+'</span>'+(!open?'':j.s==='done'?ico('check',18):gift(j.k))
-  el.setAttribute('aria-label',!open?j.seat+(team()&&zone(j)?' 座位':' 暂无需求'):j.s==='done'?j.seat+' 已完成':taskName(j)+' '+sub)
+  el.setAttribute('aria-label',mood?j.seat+' 旅客生气':!open?j.seat+(team()&&zone(j)?' 座位':' 暂无需求'):j.s==='done'?j.seat+' 已完成':taskName(j)+' '+sub)
  }
  g.people.slice(0,team()?3:1).forEach((p,i)=>{
   let b=p.busy,runner=$('p'+i),deliver=b?.left!=null,k=i?(b&&privateJob(g.jobs[b.id])?null:b?.carry):g.tray[0]
-  runner.style.top=(4+p.y*92)+'%';runner.className='runner l'+i+(deliver?' deliver':b?' walk':'')
+  runner.style.top=(4+p.y*92)+'%';runner.className='runner l'+i+(deliver?' deliver':b?' walk':'')+((i===0&&midRush||i===2&&aftRush)?' calling'+(p.y<.13?' low':''):'')
   if(deliver)runner.style.setProperty('--progress',((1-b.left/3.5)*100)+'%')
   if(runner.dataset.k!==String(k)){runner.dataset.k=String(k);runner.querySelector('.bag').innerHTML=k==null?'':gift(k)}
   if(team()){
@@ -616,4 +640,3 @@ function boot(){
 boot()
 
 </script></body></html>
-
