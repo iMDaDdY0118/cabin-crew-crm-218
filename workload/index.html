@@ -200,7 +200,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。托盘能装两件。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」和「果汁」，再点 4A 和 4J。一趟送两件，每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等得最久的旅客会生气，最多同时显示两位。遇到内话中断，留意自己刚才做到哪里。')}
- <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。中断时点「知道了，继续」即可。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
+ <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。中断后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
  ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
 function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>你已经很努力了</h2>
@@ -323,11 +323,15 @@ function selfTick(dt){
   let ix=g.tray.indexOf(j.k)
   if(j.s!=='open'||ix<0){p.busy=null;note('计划有变化，请核对 '+taskName(j));return}
   if(move(p,dest(j),dt)){
-   g.tray.splice(ix,1);j.s='hand';a.type='hand';a.left=3.5
+   g.tray.splice(ix,1);j.s='hand';a.type='hand';a.left=g.recovery?.id===j.id&&g.recovery.k===j.k?g.recovery.left:3.5
    g.loaded++
    if(g.focus===j.id)g.focus=null
   }
  }else if((a.left-=dt)<=0){
+  if(g.recovery){
+   if(team()&&g.recovery.id===j.id&&g.recovery.k===j.k)mark(7,'中断后先送达原任务 · '+taskName(j))
+   g.recovery=null
+  }
   j.s='done';j.when=g.t;j.by=0;if(j.fastTrack)priorityCredit(j,'优先送达等待较久的 '+j.seat);if(j.taken){mark(2,'接手 '+taskName(j)+'，已送达并回报'+members[j.taken]);toast(members[j.taken]+'：“收到，谢谢你帮我！”')}if(g.loaded===1)g.trips++;if(g.loaded>1&&team())mark(1,'同一趟完成第 '+g.loaded+' 件取送');p.busy=null;if(!g.tray.length)g.loaded=0
   note(j.seat+' 已送达',1);sound(925)
  }
@@ -351,23 +355,37 @@ function colleague(i,dt){
 function interrupt(){
  g.calls++;g.phone=true;toast('');sound(430,.32);showCall();save()
 }
+function interruptedJob(){
+ const j=g.jobs[my().busy?.id??g.queue.find(a=>a.type==='walk')?.id??g.focus]
+ return j&&pending(j)&&!j.who?j:null
+}
 function callWork(){
- const a=my().busy||g.queue[0]
+ const j=interruptedJob(),a=my().busy||g.queue[0]
+ if(j)return taskName(j)
  if(a?.type==='shop')return '取'+caps[a.k]
- if(a?.id!=null)return (a.type==='hand'?'交付':'送往')+' · '+taskName(g.jobs[a.id])
- const j=g.jobs[g.focus]
- return j&&pending(j)&&!j.who?'待处理 · '+taskName(j):g.tray.length?'托盘 · '+g.tray.map(k=>caps[k]).join('、'):''
+ return g.tray.length?'托盘 · '+g.tray.map(k=>caps[k]).join('、'):''
 }
 function showCall(){
  const work=callWork()
  show('phone','<div class="row">'+art(avatar(1),48)+'<div><span class="eyebrow">客舱内话 · 已暂停计时</span><h2>任务中断</h2></div></div>'+
- '<p>“请留意客舱需求变化。”</p><div class="note teal">'+(work?'中断前正在处理<br><b>'+work+'</b>':'当前没有正在执行的取送，请继续留意旅客需求。')+'</div>'+
+ '<p>“请留意客舱需求变化。”</p><div class="note teal">'+(work?'中断前正在处理<br><b>'+work+'</b>'+(interruptedJob()?'<br>关闭后可重新选择需要该物品的旅客。':''):'当前没有正在执行的取送，请继续留意旅客需求。')+'</div>'+
  btn('知道了，继续','resumeCall()'))
 }
 function resumeCall(){
  if(layer!=='phone'||!g.phone)return
- const work=callWork()
- if(team()&&work)mark(7,'确认中断前的进度并继续：'+work)
+ const j=interruptedJob(),p=my(),a=p.busy
+ if(j){
+  g.recovery={id:j.id,k:j.k,left:a?.type==='hand'?a.left:3.5}
+  if(team())g.chance[7]=true
+  if(a?.type==='hand'){
+   j.s='open';g.tray.unshift(j.k);g.loaded=Math.max(0,g.loaded-1)
+  }
+  if(a?.type==='walk'||a?.type==='hand')p.busy=null
+  // Keep the items and pending pickups, release the old seat choices.
+  g.queue=g.queue.filter(x=>x.type==='shop')
+  g.focus=null
+  note('请选择需要'+caps[j.k]+'的旅客',3)
+ }
  g.phone=false;hide();paint();save()
 }
 function paceTeam(){
@@ -582,6 +600,7 @@ function commitHandoff(fixed){
  exchange=null
  j.fastTrack=priorityChoice(j);j.who=i;j.s='queue';j.order=g.t;j.doubleCheck=g.jobs.filter(x=>x.passed).length===1;j.passed=true;g.readOnce=true
  if(g.focus===id)g.focus=null
+ if(g.recovery?.id===id)g.recovery=null
 
  if(fixed)g.checked++
  mark(5,fixed?'将复述的 '+said+' 更正为 '+j.seat:'核对 '+j.seat+' 复述一致')
@@ -626,7 +645,7 @@ const rubric=[
  ['寻求和接受援助','发现自己忙不过来时，及时把需要的支持说清楚。','出现积压、同事有空时，点「寻求帮助」让同事分担。'],
  ['监测、审查与交叉检查','执行前对照原始信息，追踪执行过程中的偏差并及时纠正。','若座位不一致，选「不是」，再点复述中的座位号更正。'],
  ['核实是否达到预期结果','听到“已完成”后，仍要核实实际结果，发现差异就跟进。','点闪动的「核实」座位，核对旅客反馈，要求补送并跟踪结果。'],
- ['处理中断并恢复工作','从最近一次已核实的步骤恢复，留意中断期间的变化。','内话弹窗出现时，看清中断前的工作，点「知道了，继续」恢复进度。']]
+ ['处理中断并恢复工作','从最近一次已核实的步骤恢复，留意中断期间的变化。','关闭内话后，亲自先把原物品送到原座位才记「复」。改送其他旅客照常计单。']]
 function finish(){
  let j=g.jobs,b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
  db.live=null;sound(980,.4)
