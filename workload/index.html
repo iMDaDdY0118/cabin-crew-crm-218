@@ -197,7 +197,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。中舱积压或你支援后舱时，空闲的小林会分担新单。你的托盘最多装 3 件。')+
  rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。选「不是」后，点复述的座位号更正。')+
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
- rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品可换取。')+
+ rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品，走到对应厨房后换取。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等待满 10 秒的旅客都会生气，座位变红。遇到内话中断，留意自己刚才做到哪里。')}
  <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
@@ -269,20 +269,22 @@ function trayLesson(){
  if(pair.every(j=>j.s==='done'))return '一趟送达两单！合并取送，少跑一趟'
  return '两单已安排 · 观察托盘和交付进度'
 }
+function soloPickup(){return my().busy?.type==='shop'?my().busy:g.queue.find(x=>x.type==='shop')}
 function stock(k){
 
  pick=0
  if(!team()){
-  if(packed(k)){note('已选'+caps[k]+'，点对应座位交付');return}
+  if((soloPickup()?.k??g.tray[0])===k){note('已选'+caps[k]+'，点对应座位交付');return}
   if(my().busy?.type==='walk'||g.queue.some(x=>x.type==='walk'))g.focus=null
   if(my().busy?.type==='shop'||my().busy?.type==='walk')my().busy=null
-  g.queue=[];g.tray=[]
+  g.queue=[]
+  if(g.tray[0]===k){note('已取消更换，手持'+caps[k]);return}
  }else if(g.t<warmEnd){
   let j=g.jobs.find(x=>x.k===k&&pending(x))
   if(!j||j.s!=='open'||packed(k)){g.lessonRetry=true;return}
  }
  let held=g.tray.length+g.queue.filter(a=>a.k!=null).length+(my().busy?.type==='shop'?1:0)
- if(held>=g.limit){note('托盘已满，先交付，或点托盘移除物品');return}
+ if(team()&&held>=g.limit){note('托盘已满，先交付，或点托盘移除物品');return}
 
  g.queue.push({type:'shop',k});sound(430);note('去取'+caps[k]+'，可以预点座位',1.2)
 }
@@ -297,7 +299,7 @@ function touchSeat(id){
  if(j.who){toast(members[j.who]+'正在处理 '+taskName(j));return}
  if(j.s!=='open'){note('正在处理 '+taskName(j));return}
  g.focus=id
- let b=my().busy,has=g.tray.includes(j.k)||b?.k===j.k||g.queue.some(a=>a.k===j.k)
+ let b=my().busy,has=team()?packed(j.k):(soloPickup()?.k??g.tray[0])===j.k
  if(!has){if(j.taken)toast('物品不符 · '+j.seat+' 需要'+caps[j.k]);note(j.seat+' 需要'+caps[j.k]+'，点'+(j.k===2?'下方':'上方')+caps[j.k]+'，再点座位');return}
  if(b?.type==='walk'&&b.id===id||g.queue.some(a=>a.id===id))return
  j.fastTrack=priorityChoice(j);g.queue.push({type:'walk',id});note('已排入取送 · '+taskName(j),1.4);sound()
@@ -318,7 +320,7 @@ function selfTick(dt){
  let a=p.busy;if(!a)return
  if(a.type==='shop'){
   if(move(p,stockY(a.k),dt)){
-
+   if(!team())g.tray.length=0
    if(g.tray.length<g.limit){g.loaded=0;g.tray.push(a.k);note('已取'+caps[a.k]+' · 点对应座位交付',1.4);sound(630)}
    p.busy=null
   }
@@ -492,6 +494,7 @@ function paint(){
   $('ask').classList.toggle('guide',readyHelp()&&next.length>=2&&!aftRush&&!supportTask())
   $('assist').classList.toggle('guide',aftRush)
  }
+ if(!team()&&a?.type==='shop'&&g.tray.length)txt='手持'+caps[g.tray[0]]+' · 前往'+(stockY(a.k)?'后舱':'前舱')+'换取'+caps[a.k]
  if(team()&&g.t<warmEnd){txt=trayLesson();click=null
   if(g.lessonRetry){g.lessonRetry=false;$('hint').animate?.([{background:'#ffd27a'},{background:'#e2fff3'}],{duration:700})}
  }
@@ -563,7 +566,7 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play'||g.phone)return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品可换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品，走到对应厨房后换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
