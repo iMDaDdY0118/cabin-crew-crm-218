@@ -199,7 +199,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品可换取。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
- rule(art(gift(2),44),'照顾新需求','热身后，等得最久的旅客会生气，最多同时显示两位。遇到内话中断，留意自己刚才做到哪里。')}
+ rule(art(gift(2),44),'照顾新需求','热身后，等待满 10 秒的旅客都会生气，座位变红。遇到内话中断，留意自己刚才做到哪里。')}
  <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
  ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
@@ -273,9 +273,9 @@ function stock(k){
 
  pick=0
  if(!team()){
-  if(my().busy?.type==='walk'||g.queue.some(x=>x.type==='walk')){note('正在送达，交付时可预选下一件');return}
   if(packed(k)){note('已选'+caps[k]+'，点对应座位交付');return}
-  if(my().busy?.type==='shop')my().busy=null
+  if(my().busy?.type==='walk'||g.queue.some(x=>x.type==='walk'))g.focus=null
+  if(my().busy?.type==='shop'||my().busy?.type==='walk')my().busy=null
   g.queue=[];g.tray=[]
  }else if(g.t<warmEnd){
   let j=g.jobs.find(x=>x.k===k&&pending(x))
@@ -303,9 +303,10 @@ function touchSeat(id){
  j.fastTrack=priorityChoice(j);g.queue.push({type:'walk',id});note('已排入取送 · '+taskName(j),1.4);sound()
 }
 function move(p,y,dt){let dist=y-p.y,speed=.72*dt;p.y+=Math.sign(dist)*Math.min(Math.abs(dist),speed);return Math.abs(dist)<=speed}
-// All cabin zones share the same two visible positions, even for hidden orders.
+// Only the team round limits simultaneous angry passengers.
 function updateMoods(){
  const waiting=g.jobs.filter(j=>pending(j)&&(team()&&zone(j)||!j.who&&j.s==='open')&&g.t-Math.max(warmEnd,j.at)>=10)
+ if(!team()){g.upset=waiting.map(j=>j.id);return}
  waiting.sort((a,b)=>a.at-b.at||a.id-b.id)
  g.upset=waiting.slice(0,2).filter((j,i)=>!i||g.t-Math.max(warmEnd,j.at)>=15).map(j=>j.id)
 }
@@ -562,7 +563,7 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play'||g.phone)return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。热身后等待满 10 秒可能生气，最多同时显示两位。'+(team()?'点托盘里的物品可移除。':'一次取一件，点其他物品可换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品可换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
