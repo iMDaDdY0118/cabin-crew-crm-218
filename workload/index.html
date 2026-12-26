@@ -33,7 +33,7 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 .direct{width:100%;color:#095b64;background:#d7f6ef;padding:11px;margin-top:-4px}.actions .guide{box-shadow:inset 0 0 0 3px #ffac1a;background:#ffe6a4}.actions button:last-child{flex:1.24}.actions button{font-size:clamp(12px,3.6vw,14px)}#modal .list{max-height:39svh}#modal .history{max-height:16svh}#modal .task button{font-weight:800;background:#12665e;color:white}
 .priority{display:flex;height:34px;align-items:center;gap:4px;color:#fff;font-size:13px;justify-content:center}.priority button{display:flex;align-items:center;justify-content:center;min-width:0;flex:1;padding:3px;height:100%;color:#123659;border-radius:9px;max-width:84px}.priority .selected{background:#ffda69}.priority b{margin-right:4px}.priority span{color:#b1d5ed}@media(max-height:670px){.priority{height:28px;font-size:12px}.game .seat .ticket small{font-size:9px}.game .seat{margin-block:1px}}#flash{top:6%;font-size:13px}.game .seat.angry{background:#b62435;color:white;box-shadow:0 2px #801427;outline:1px solid #fa8a7f}.game .seat.angry:after{content:"😠";font-size:clamp(13px,2.5vh,19px);position:absolute;top:-4px;right:-4px;line-height:1;z-index:2}.game .seat.angry .ticket svg{margin-top:7px;max-height:64%}.priority .hot{background:#b62435;color:#fff}.game .seat.angry .ticket small{color:#ffebd5}.game .seat.angry .ticket{justify-content:space-evenly}@media(max-height:680px){.game .seat.angry:after{font-size:12px;top:-5px;right:-3px}}
 .verdict{background:#103c63;color:white;padding:18px 16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}.verdict h2{color:#ffda74;margin-top:3px}.verdict div:last-child{text-align:right}.verdict small{color:#d9f4fc;display:block;font-size:12px}.verdict b{font-size:22px}
-</style></head>
+#ask:disabled{opacity:1;background:#adbfcd;color:#304760;box-shadow:none;cursor:default;transform:none}#ask:not(:disabled){background:#ffdb56;color:#402f05;box-shadow:0 2px #c88a19}</style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
 
@@ -211,7 +211,7 @@ const privateJob=j=>team()&&zone(j)!==0&&!j.taken
 const supportTask=()=>g.jobs.find(j=>j.taken&&pending(j))
 const backJobs=()=>g.t<30||supportTask()?[]:incoming().filter(j=>j.who===2&&zone(j)===2&&j.id!==11)
 const assigned=()=>g.jobs.find(j=>j.passed&&j.s!=='done')
-const readyHelp=()=>!assigned()&&spare().length&&outgoing().length
+const readyHelp=()=>team()&&!assigned()&&outgoing().length>0
 function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并送达等待较久的 '+j.seat);j.by=j.who;g.verified++;j.when=g.t;if(privateJob(j))return;sound(720);note(members[j.who]+'送达 '+j.seat+' · 旅客已确认',1.3)}
 
 const stages=['排','时','帮','分','求','查','验','复']
@@ -393,7 +393,7 @@ function paint(){
  else if(team()&&supportTask()){let x=supportTask();txt=x.s==='hand'?x.seat+' 交付中 · 请等待送达':'已接手 · '+taskName(x)+'　后舱'}
  else if(team()&&backJobs().length){txt='小夏：“我忙不过来啦！”　后舱还有 '+activeJobs(2).length+' 项'}
  else if(alert.length){txt=alert[0].seat+' 旅客：“我还没有收到。”　核实回报';click=()=>inspect(alert[0].id)}
- else if(team()&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
+ else if(team()&&spare().length&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
  if(team()){for(const [id,fn] of [['ask',help],['assist',assist]])$(id).classList.toggle('guide',fn===assist?backJobs().length>0:click===fn)}
  if(inCall()){txt='内话 · “请留意客舱需求变化。”　'+Math.ceil(g.callEnd-g.t)+' 秒';click=null}
  let h=$('hint');if(h.dataset.text!==txt){h.dataset.text=txt;h.innerHTML=ico(click?'right':'info',17)+txt;h.className='hint'+(click?' action':'');h.onclick=click;h.tabIndex=click?0:-1;h.onkeydown=e=>{if(click&&e.key==='Enter')click()}}
@@ -430,7 +430,7 @@ function paint(){
   }
   $('plan').textContent='我的任务 '+next.length
   let onDuty=assigned();$('ask').textContent=onDuty?onDuty.seat+(onDuty.s==='report'?' 待核实':' 委派中'):'寻求帮助'
-  $('ask').classList.toggle('support',!!readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
+  $('ask').disabled=!readyHelp();$('ask').classList.toggle('support',readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
  }
 }
 function loop(now){
@@ -474,7 +474,7 @@ function historyPanel(){
 }
 let exchange=null
 function help(){
- const active=assigned();if(active){if(active.s==='report')return inspect(active.id);return toast(members[active.who]+' 正在处理 '+active.seat+'，送达后可再委派')}
+ if(!readyHelp()||layer==='send'||exchange&&['read','fix','miss'].includes(layer))return
  mark(4,'向团队发出支援请求');save();sound(660);listRequests()
 }
 function listRequests(){
@@ -499,7 +499,7 @@ function readback(mode='ask'){
  show(fix?'fix':'read',panelTitle('核对座位')+
  rule(art(gift(j.k),42),'旅客需求',taskName(j))+
  '<div class="dialogue">'+art(avatar(i),48)+'<div><b>'+members[i]+'复述</b><p>“是给 '+(fix?btn(said,'commitHandoff(true)','readseat'):'<strong style="font-size:22px">'+said+'</strong>')+' 送'+caps[j.k]+'，对吗？”</p></div></div>'+
- (fix?'<p class="note">点上方复述中的座位号，更正后交给'+members[i]+'。</p>':(mode==='again'?'<p class="note">请再对照旅客需求和复述的座位号。</p>':'')+'<div class="pair">'+btn('是','judge(true)','sea')+btn('不是','judge(false)','cta')+'</div>')+btn('返回旅客列表','listRequests()',''))
+ (fix?'<p class="note">点上方复述中的座位号，更正后交给'+members[i]+'。</p>':(mode==='again'?'<p class="note">请再对照旅客需求和复述的座位号。</p>':'')+'<div class="pair">'+btn('是','judge(true)','sea')+btn('不是','judge(false)','cta')+'</div>')+btn('取消 · 回到客舱','exchange=null;hide()',''))
 }
 function judge(yes){
  if(layer!=='read'||!exchange)return
@@ -520,7 +520,7 @@ function commitHandoff(fixed){
  if(fixed)g.checked++
  mark(5,fixed?'将复述的 '+said+' 更正为 '+j.seat:'核对 '+j.seat+' 复述一致')
  mark(3,'委派'+members[i]+'处理 '+taskName(j))
- hide();sound(750);toast((fixed?'已更正为 '+j.seat+' · ':'')+members[i]+' 已接手 '+taskName(j),1800);paint();save()
+ $('ask').disabled=true;hide();paint();sound(750);toast((fixed?'已更正为 '+j.seat+' · ':'')+members[i]+' 已接手 '+taskName(j),1800);save()
 }
 function assist(){
  if(supportTask())return toast('请先完成已接手的 '+taskName(supportTask()))
