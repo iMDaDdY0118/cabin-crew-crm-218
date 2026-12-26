@@ -19,6 +19,7 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .dialogue{display:flex;align-items:center;gap:14px;background:#e3f7f3;border-radius:16px;padding:12px}.readseat{background:#fff;border:2px solid #78b6ae;color:#12504a;margin:4px 0;font-size:18px;padding:6px 12px}.history{max-height:26svh;overflow:auto}.lead .crew{font-size:12px}.lead .crew small{font-size:12px}.crew .art{max-width:29px}.lead .crew>div{white-space:nowrap}.lead .crew.self{background:#00695f}.seat.npc{background:#dedff7}.seat.alert{animation:urgentPulse 1s infinite alternate}@keyframes urgentPulse{to{background:#ffd094}}.hint.action{cursor:pointer}.actions button{font-size:14px}.game .seats{background-image:linear-gradient(to bottom,transparent 33.05%,#268276 33.05% 33.45%,#94e1d655 33.45% 66.55%,#268276 66.55% 66.95%,transparent 66.95%),linear-gradient(to right,transparent 34%,#9ebfd1 34% 35%,#bad4e3 35% 65%,#9ebfd1 65% 66%,transparent 66%)}body:not(.zones) .game .seats{background-image:linear-gradient(to right,transparent 34%,#9ebfd1 34% 35%,#bad4e3 35% 65%,#9ebfd1 65% 66%,transparent 66%)}
+.runner .who{bottom:-12px;line-height:13px}.runner{width:11.4%}
 </style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
@@ -29,7 +30,47 @@ function cabinVector(draw,w=80,h=80){
  e=(x,y,r,f,v=r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+v+'" fill="'+f+'"/>'
  return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" stroke-linecap="round" stroke-linejoin="round">'+draw(p,e)+'</svg>'
 }
+function uniformCrew(i){
+ return cabinVector((p,e)=>{
+ const man=i===1,nav=i===2,hair='#201d2b',skin=man?'#ffcca2':'#ffdfc6',blush=man?'#ed976b':'#ff9d96',gold='#f9da92',white='#fffeff',blue='#183d78',cloth=nav?'#182646':man?white:'#dce9f9'
+ const line=(d,c,z=1)=>p(d,'none',c,z)
+ const flower=(x,y,r,c)=>'<g transform="translate('+x+' '+y+') scale('+r+')">'+p('M0 0C-5 -3 -2 -6 0 -2C2 -6 5 -3 1 0C6 -2 5 3 1 2C2 6 -3 5 -1 2C-5 4 -6 -1 0 0',c)+e(0,0,.8,'#ffe6b8')+'</g>'
+ let a=nav?e(57,37,10,hair):man?'':e(22,36,10,hair)
+ a+=e(40,26,23,hair,22)+p('M10 75L14 59Q15 53 23 52L33 49H47L57 52Q65 53 66 59L70 75Q40 83 10 75Z',cloth,'#8ba5c3',1.2)
+ a+=p('M20 77L23 61L25 77M60 77L57 61L55 77',nav?'#0a1634':'#a6c1e0')+p('M33 43H47L48 52L40 64L32 52Z',skin)+p('M33 44H47V51Q41 55 33 51Z','#efa683')
+ if(man){
+ a+=p('M29 50L33 47L40 54L47 47L51 50L48 60L40 55L32 60Z',white,'#bbcee1',1)+p('M36 54H44L42 59L45 79H35L38 59Z','#252440')+p('M50 66H61V72L55 74L50 72Z',white,'#b1c8df',1)
+ for(let y=56;y<79;y+=5)a+=flower(40,y,.43,'#bfafbd')
+ a+=p('M36 69L44 68V70L36 71Z',gold)+p('M50 62H61V65H50Z','#2a3449')
+ }else{
+ if(!nav){
+ for(const [x,y,s] of [[19,59,.85],[27,56,.6],[24,65,.85],[16,70,.6],[30,74,.9],[40,72,.6],[51,56,.68],[61,59,.9],[64,71,.73],[55,73,1],[46,65,.76],[34,65,.6],[48,76,.52]])a+=line('M'+(x-3)+' '+(y+4)+'l4 -5','#749ac7',.9)+flower(x,y,s,'#3969ab')
+ a+=p('M23 74Q40 77 57 74V78Q40 81 23 78Z','#be273e')
+ }else a+=p('M26 52L40 65L54 52L49 61L40 67L30 61Z','#293b5e')+p('M35 67L45 64L43 67L46 68L40 67L36 69Z','#e72b48')
+ a+=p('M29 45Q39 51 51 45L53 52Q43 58 30 54Z',blue)
+ for(let x=33;x<=50;x+=7)a+=flower(x,51,.53,'#badbff')
+ a+=nav?p('M50 51Q64 36 65 51L61 56L64 63L54 59L49 64L48 55Z','#24457c','#9abde8',.8)+flower(58,49,.91,'#badeff')+flower(56,57,.68,'#88b1ed')+e(51,53,3.8,'#102d5d'):p('M39 54Q25 44 26 57Q27 62 36 58L30 66L37 65L40 58L44 71L50 65L44 57Q55 61 52 51Q49 47 39 54Z','#e53554','#c52640',.8)+p('M30 53L39 56L33 57ZM43 55L49 52L49 56Z','#ff98a0')+e(40,55,3.4,'#ff6677')
+ a+=p('M50 63H61V67H50Z',gold,'#b9945e',.6)+line('M53 65H59','#9a7549',.65)
+ }
+ a+=e(19,32,4.5,skin,5)+e(61,32,4.5,skin,5)+p('M20 26Q20 10 40 10Q60 10 60 26L59 35Q56 46 40 49Q24 46 21 35Z',skin)
+ if(!man)a+=e(18,36,1.6,white)+e(62,36,1.6,white)
+ a+=man?p('M18 30L15 17L18 18L18 9L23 11L24 5L29 7L33 2L37 5L44 1L46 5L54 4L53 8L62 9L60 12L65 17L61 30L57 21L52 17L52 20L46 16L44 19L37 15L34 19L30 16L23 21L21 30Z',hair):nav?p('M18 30Q12 12 29 5Q38 0 48 6Q67 10 61 30L57 23Q47 20 35 12Q31 19 23 21L20 31Z',hair):p('M18 31Q12 6 35 3Q65 -1 62 30L58 25Q52 14 43 13Q27 15 21 26Z',hair)
+ a+=line(man?'M23 15L28 10M30 13L35 8M53 11L57 15':nav?'M20 19Q24 10 32 9M40 8Q50 9 57 17':'M22 18Q29 8 41 8M47 8Q54 10 58 17','#494451',2)
+ for(let x of [31,49]){
+ a+='<g transform="translate('+x+' 0) scale('+(x===31?1:-1)+' 1)">'
+ a+=line(man?'M-5 23L4 24':'M-5 24Q-2 21 4 23','#4a2c2b',man?2:1.25)
+ a+=e(-3,36,3.9,blush,1.65)+e(0,30,4.8,white,3.9)+e(0,30,3.75,'#402732',4.2)+e(.4,30,2.55,'#161627',3)+e(-1,28.6,1.38,white)+e(1.4,31.7,.65,'#ffda9b')
+ if(!man)a+=p('M-7 26L-4 27Q0 23 5 29Q0 25 -4 30Z',hair)
+ a+='</g>'
+ }
+ a+=line('M39 35Q40 36 41 35','#dc896e',1)
+ a+=man?line('M34 39Q40 45 46 39','#a94b40',1.7):p('M33 39Q40 40 47 39Q40 48 33 39Z','#cc2342')+p('M35 39.2Q40 42.8 45 39.2Z',white)
+ return a
+ })
+}
+
 function avatar(i=0){
+ if(i<3)return uniformCrew(i)
  return cabinVector((p,e)=>{
  const a=['#13c7bd','#4da9fc','#ff8845','#de685b','#7366c6','#14a4a8','#efa23d','#709fc8','#de729c','#638066','#647de6'][i],
  f=['#ffd1ab','#edad80','#bc7650','#ffd0a4','#d59060','#ffdcb1','#965536','#ecc394','#fac287','#bd805e','#ffe3c0'][i],
