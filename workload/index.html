@@ -200,7 +200,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。托盘能装两件。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」和「果汁」，再点 4A 和 4J。一趟送两件，每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等得最久的旅客会生气，最多同时显示两位。遇到内话中断，留意自己刚才做到哪里。')}
- <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。中断后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
+ <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
  ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
 function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>你已经很努力了</h2>
@@ -322,11 +322,23 @@ function selfTick(dt){
  if(a.type==='walk'){
   let ix=g.tray.indexOf(j.k)
   if(j.s!=='open'||ix<0){p.busy=null;note('计划有变化，请核对 '+taskName(j));return}
+  // Trigger on the player's actual delivery path, never on pickup or a teammate's route.
+  if(!g.calls&&j.at>=warmEnd&&g.t<duration&&!j.taken){
+   if(a.midpoint===undefined)a.midpoint=(p.y+dest(j))/2
+   if(Math.abs(a.midpoint-dest(j))>.08){
+    if(move(p,a.midpoint,dt))interrupt()
+    return
+   }
+   // For a very short trip, wait for the handover to start.
+   a.shortTrip=true
+  }
   if(move(p,dest(j),dt)){
    g.tray.splice(ix,1);j.s='hand';a.type='hand';a.left=g.recovery?.id===j.id&&g.recovery.k===j.k?g.recovery.left:3.5
    g.loaded++
    if(g.focus===j.id)g.focus=null
   }
+ }else if(a.shortTrip&&!g.calls&&a.left<=3.05&&g.t<duration){
+  interrupt()
  }else if((a.left-=dt)<=0){
   if(g.recovery){
    if(team()&&g.recovery.id===j.id&&g.recovery.k===j.k)mark(7,'中断后先送达原任务 · '+taskName(j))
@@ -414,7 +426,6 @@ function tick(dt){
   }
   if(j.at>0&&!privateJob(j)&&!j.cover)sound(510,.08)
  }
- if(before<35&&g.t>=35){updateMoods();interrupt();return}
  let changeAt=(team()?(g.waveAt??Infinity):rearStart)+1
  if(before<changeAt&&g.t>=changeAt){
   let j=g.jobs.find(x=>x.seat==='9C');j.k=1
