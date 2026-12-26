@@ -191,7 +191,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  <div class="between"><span class="eyebrow">ROUND 0${r}　/　02</span><span class="tag">${ico('clock',15)} 60 秒</span></div>
  <h2>${team?'你只负责 4–6 排':'先试试独自服务'}</h2>
  ${team?
- rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。你的托盘最多装 3 件。')+
+ rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。中舱积压或你支援后舱时，空闲的小林会分担新单。你的托盘最多装 3 件。')+
  rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。选「不是」后，点复述的座位号更正。')+
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能带一件。')+
@@ -208,8 +208,10 @@ function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div cl
  <form class="row" onsubmit="event.preventDefault();unlock()"><input id="pass" aria-label="课堂口令" placeholder="4 位数字" inputmode="numeric" maxlength="4" autocomplete="off"><button class="sea code">解锁协作</button></form><div id="err" class="small" role="alert"></div></section><p class="footnote">第一轮已结束 · 保留此页，稍后再继续</p>`)}
 function stat(label,val){return '<div><b>'+val+'</b><small>'+label+'</small></div>'}
 
-// [释放秒数, 座位, 物品]。两轮共用同一条时间线。
+// [释放秒数, 座位, 物品]。单人轮使用原时间线，团队轮保留同一批需求。
 const script=[[0,'1A',0],[0,'4A',0],[6,'8C',2],[0,'4J',1],[2,'5L',0],[0,'6C',2],[5,'5C',1],[14,'2C',1],[9,'6J',0],[21,'3A',0],[24,'1J',1],[29,'9C',2],[30,'7A',2],[34,'2L',0],[31,'8J',2],[32,'7L',0],[33,'9L',2],[45,'3L',1],[37,'4C',0],[43,'5J',1],[48,'6L',2],[52,'4L',1],[56,'5A',0]]
+const teamTimes={'2C':7,'3A':18,'1J':27,'2L':32,'3L':47,'5L':3,'5C':7,'6J':12,'4C':24,'5J':36,'6L':42,'4L':52,'5A':56}
+const rearWave={'9C':0,'7A':0,'8J':3,'7L':6,'9L':9}
 const otherSeat=j=>j.seat[0]+({A:'C',C:'A',J:'L',L:'J'})[j.seat[1]]
 function emptySeat(){if(team()&&supportTask())toast('座位不符，请核对交接记录');else note('请选择有需求的旅客')}
 function drawRows(){
@@ -232,7 +234,7 @@ function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并
 const stages=['排','时','帮','分','求','查','验','复']
 const team=()=>g.r===2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
 function make(r){
- const jobs=script.map(([at,seat,k],id)=>({id,at,seat,k,s:'open',who:0,rank:id}))
+ const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?36+rearWave[seat]:teamTimes[seat]??at):at,seat,k,s:'open',who:0,rank:id}))
  return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,book:null,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
 function launch(r){g=db.live=make(r);db.page='play';sound();mount(false)}
@@ -330,16 +332,32 @@ function recover(){
  else note('中断前 · '+taskName(j)+'，已标出座位。请先取物。',3)
  if(team())mark(7,'核对并恢复 '+j.seat+' 的工作进度')
 }
+function paceTeam(){
+ // Give the centre up to six extra seconds to clear the first wave.
+ if(g.t>=30&&!g.forecast&&(g.t>=36||(!g.stopped&&!alerts().length&&openJobs().length<=1))){
+  g.forecast=true
+  for(let j of g.jobs)if(j.seat in rearWave)j.at=g.t+rearWave[j.seat]
+  sound(670,.3);toast('<div class="row">'+art(avatar(2),43)+'<div><b>小夏　后舱来电</b><br>我忙不过来啦！</div></div>',3700)
+ }
+}
 function tick(dt){
  let before=g.t;g.t=Math.min(60,g.t+dt);if(60-g.t<1e-7)g.t=60
+ if(team())paceTeam()
  for(let j of g.jobs){
   if(j.at>g.t||j.announced)continue
+  // Let an idle front crew member cover new requests only. Never move an existing order.
+  if(team()&&zone(j)===1&&activeJobs(1).length&&g.t<54){j.at=g.t+.25;continue}
   j.announced=true
   if(team()&&zone(j)){j.s='queue';j.who=zone(j);j.order=g.t}
-  if(j.at>0&&!privateJob(j))sound(510,.08)
+  if(team()&&!zone(j)&&j.at>=12&&!activeJobs(1).length){
+   let backlog=openJobs().filter(x=>x!==j&&!x.taken).length
+   if(j.at<36?backlog>=2:backlog||supportTask()||backJobs().length||alerts().length||my().busy){
+    j.who=1;j.s='queue';j.order=g.t;j.cover=true
+   }
+  }
+  if(j.at>0&&!privateJob(j)&&!j.cover)sound(510,.08)
  }
  if(before<15&&g.t>=15)interrupt()
- if(team()&&before<30&&g.t>=30){sound(670,.3);g.forecast=true;toast('<div class="row">'+art(avatar(2),43)+'<div><b>小夏　后舱来电</b><br>我忙不过来啦！</div></div>',3700)}
  if(before<31&&g.t>=31){
   let j=g.jobs[11];j.k=1
   if(j.s==='give'||j.s==='hand'){if(j.who){g.people[j.who].busy=null;j.s='queue'}else {my().busy=null;j.s='open';g.loaded=0;g.focus=j.id}}
@@ -410,7 +428,7 @@ function paint(){
  else if(alert.length){txt=alert[0].seat+' 旅客：“我还没有收到。”　核实回报';click=()=>inspect(alert[0].id)}
  else if(team()&&spare().length&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
  let aftRush=team()&&backJobs().length>0
- let midRush=team()&&g.t<30&&next.length>=2
+ let midRush=team()&&!g.forecast&&next.length>=2
  if(team()){
   $('map').classList.toggle('midRush',midRush)
   $('map').classList.toggle('aftRush',aftRush)
@@ -510,7 +528,7 @@ function listRequests(){
  return '<button class="task" '+(allow?'onclick="offer('+j.id+')"':'disabled')+'>'+art(avatar(((+j.seat[0]-1)*13+'ACJL'.indexOf(j.seat[1])*3)%8+3),32)+'<b>'+j.seat+'</b>'+art(gift(j.k),25)+'<span class="grow">'+caps[j.k]+(angry(j)?' 😠':'')+'</span><small>'+status+'</small></button>'
  }).join('')+'</div>':'<p>暂无未完成的需求。</p>')+'<small>选择自己的待办。已在执行或已交接的需求仅供查看。</small>')
 }
-function helper(j){return [1,2].sort((a,b)=>activeJobs(a).length-activeJobs(b).length||Math.abs(g.people[a].y-stockY(j.k))-Math.abs(g.people[b].y-stockY(j.k)))[0]}
+function helper(j){if(g.t>=27)return 1;return [1,2].sort((a,b)=>activeJobs(a).length-activeJobs(b).length||Math.abs(g.people[a].y-stockY(j.k))-Math.abs(g.people[b].y-stockY(j.k)))[0]}
 function offer(id){
  let j=g.jobs[id]
  if(assigned()||layer!=='send'||!outgoing().includes(j))return
