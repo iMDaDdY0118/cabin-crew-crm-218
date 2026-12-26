@@ -207,7 +207,7 @@ function go(page,cls,body){cancelAnimationFrame(frame);hide();toast('');document
 const scoreAPI='https://flight-218-scoreboard.im-daddy.chatgpt.site/scores?round=3'
 const validLabel=v=>typeof v==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(v)&&!/[0-9]{7}/.test(v)
 const safeLabel=v=>validLabel(v)?v:''
-function challengeLinks(){return '<div class="challengeLinks">'+btn('第三轮 · 全舱挑战','brief(3)','race')+btn('总榜单','scores()','ranking')+'</div>'}
+function challengeLinks(){return '<div class="challengeLinks">'+btn('第三轮 · 全舱挑战','brief(3)','race')+btn('总榜单','scores()','ranking')+'</div>'+pendingButton()}
 function challengeForm(){
  return '<div class="note teal"><b>90 秒 · 计时结束才结算</b><p>先用托盘把水送到 4A、果汁送到 4J。需求会逐渐加快，直至全舱高峰。你负责 4–6 排，可委派和接手任务。</p></div>'+
  '<div class="entries"><label>昵称<input id="nick" maxlength="12" placeholder="如 小飞" autocomplete="off" value="'+safeLabel(db.entry?.nick)+'"></label><label>班级代号<input id="group" maxlength="12" placeholder="如 A03" autocomplete="off" value="'+safeLabel(db.entry?.group)+'"></label></div>'+
@@ -227,24 +227,49 @@ function challengeResult(){
  <h2 class="center">${grade(c.done)}</h2>
  ${c.nick?'<p class="small">推送后，昵称、班级代号与最终得分将出现在公开总榜。每局仅记一次。</p>'+btn(c.sent?'已推送 · 查看总榜':'推送成绩',c.sent?'scores()':'scores(true)','cta'):'<p class="small">本次为游客试玩。下次开局前填写昵称与班级代号即可参与排名。</p>'}
 
+ ${c.nick&&!c.sent?'<small>'+(storeOK?'未推送成绩保留在本机，可在首页补传。':'请保留此页，本机存储不可用。')+'</small>':''}
  ${btn('查看总榜单','scores()','sea')}${btn('再次挑战','brief(3)','direct')}</section>`)
 }
-let requestNo=0
-async function scores(push=false){
- const c=db.c,seq=++requestNo
+function rememberScore(c){
+ if(!c?.nick||!c.group||!c.run||c.sent)return
+ db.pending=db.pending||[]
+ if(!db.pending.some(x=>x.run===c.run))db.pending.unshift({nick:c.nick,group:c.group,done:c.done,run:c.run})
+ save()
+}
+function pendingButton(){
+ return db.pending?.length?btn('本机待确认成绩 · '+db.pending.length,'pendingList()','sea'):''
+}
+function pendingList(){
+ show('pending',panelTitle('本机待确认成绩')+'<p class="small">请只推送自己的成绩。点击推送后，昵称、班级代号与得分将公开。同一局重复推送只记一次。</p>'+(db.pending?.length?db.pending.map((x,i)=>'<div class="between"><b>'+safeLabel(x.nick)+' · '+safeLabel(x.group)+' · '+Number(x.done)+' 分</b>'+btn('推送','scores(true,db.pending['+i+'])','sea')+'</div>').join(''):'<p>暂无待确认成绩</p>')+btn('返回首页','home()'))
+}
+let requestNo=0, retryScore
+async function fetchBoard(opts){
+ const ctrl=typeof AbortController==='function'?new AbortController():null
+ let timer
+ try{
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('连接超时'));ctrl?.abort()},10000)})
+  const request=async()=>{
+   const res=await fetch(scoreAPI,{...opts,cache:'no-store',credentials:'omit',signal:ctrl?.signal})
+   if(!res.ok)throw Error('HTTP '+res.status)
+   return res.json()
+  }
+  return await Promise.race([request(),timeout])
+ }finally{clearTimeout(timer)}
+}
+async function scores(push=false,c=db.c){
+ const seq=++requestNo
  if(push&&(!c?.nick||!c.group||!c.run||c.sent))return
+ if(push){rememberScore(c);retryScore=c}
  show('scores',panelTitle('第三轮 · 总榜单')+'<div class="between"><small id="scoreState" role="status">'+(push?'正在推送…':'正在读取…')+'</small><button id="refresh" onclick="scores()">刷新</button></div><div id="ranking"></div>'+btn('返回','hide()','sea'))
  const state=$('scoreState'),box=$('ranking')
  $('refresh').disabled=true
  try{
   const opts=push?{method:'POST',body:JSON.stringify({nick:c.nick,group:c.group,score:c.done,run:c.run})}:{}
-  const res=await fetch(scoreAPI,{...opts,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
-  if(!res.ok)throw Error()
-  const {rows,round}=await res.json()
+  const {rows,round}=await fetchBoard(opts)
   if(!Array.isArray(rows)||round!==3)throw Error()
   const mine=rows.find(x=>x.run===c?.run)
   if(push&&!mine)throw Error()
-  if(mine){c.sent=true;save();if(db.page==='challenge'&&db.c===c){let b=app.querySelector('.cta');if(b){b.textContent='已推送 · 查看总榜';b.onclick=()=>scores()}}}
+  if(mine){c.sent=true;if(db.c?.run===c.run)db.c.sent=true;db.pending=db.pending?.filter(x=>x.run!==c.run);save();const pendingBtn=app.querySelector('[onclick="pendingList()"]');if(pendingBtn)pendingBtn.outerHTML=pendingButton();if(db.page==='challenge'&&db.c?.run===c.run){let b=app.querySelector('.cta');if(b){b.textContent='已推送 · 查看总榜';b.onclick=()=>scores()}}}
   if(seq!==requestNo||!box.isConnected)return
   let rank=0,myRank=0
   const html=rows.map((x,i)=>{
@@ -254,11 +279,11 @@ async function scores(push=false){
   }).join('')
   state.textContent=(push?'已推送 · ':'')+(myRank?'本局第 '+myRank+' 名 · ':'')+'共 '+rows.length+' 条成绩'
   box.innerHTML=rows.length?'<table><thead><tr><th>名次</th><th>昵称</th><th>班级</th><th>得分</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="note">还没有推送的成绩。</p>'
- }catch{
+ }catch(e){
   state.textContent=push?'暂未确认推送成功':'暂时无法读取榜单'
   const link=new URL('/',scoreAPI)
   if(push)link.hash=encodeURIComponent(JSON.stringify({nick:c.nick,group:c.group,score:c.done,run:c.run}))
-  box.innerHTML='<p class="note">网络连接或浏览器验证未完成。可打开独立榜单页'+(push?'确认推送':'查看成绩')+'。</p><a class="standalone" target="_blank" rel="noopener noreferrer" href="'+link.href+'">打开独立榜单</a>'+(push?btn('重新推送','scores(true)','cta'):'')
+  box.innerHTML='<p class="note">'+(/^HTTP [0-9]{3}$|^连接超时$/.test(e.message)?e.message:'榜单连接失败')+'。'+(push?(storeOK?'成绩已保存在本机。换网络后，用同一浏览器打开首页「本机待确认成绩」补传。请勿清除浏览器数据。':'本机存储不可用，请保留此页并重试。'):'请检查网络。')+'可打开独立榜单页'+(push?'确认推送':'查看成绩')+'。</p><a class="standalone" target="_blank" rel="noopener noreferrer" href="'+link.href+'">打开独立榜单</a>'+(push?btn('重新推送','scores(true,retryScore)','cta'):'')
  }finally{if(seq===requestNo&&$('refresh'))$('refresh').disabled=false}
 }
 function home(){go('home','intro',`
@@ -838,7 +863,7 @@ const rubric=[
 function finish(){
  let j=allJobs(),b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
  db.live=null;sound(980,.4)
- if(g.r===3){db.c={...b,...g.entry,done:challengeScore()};challengeResult()}else if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
+ if(g.r===3){db.c={...b,...g.entry,done:challengeScore()};rememberScore(db.c);challengeResult()}else if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
 }
 const grade=n=>n>=50?'超神！':n>=45?'你无敌了！':n>=target?'你太棒了':n>=15?'不错':'再接再厉'
 function verdict(b){return '<div class="verdict"><div><small>总评价</small><h2>'+grade(b.done)+'</h2></div><div><b>'+b.done+' 项</b><small>团队完成　目标 '+target+' 项</small></div></div>'}
@@ -874,7 +899,7 @@ function report(){
  ${btn('重玩第二轮','retryTeam()','sea')}${challengeLinks()}<div class="pair">${btn(db.a?'成绩对比':'团队成绩','compare()','')+btn('新一堂课','resetDialog()','')}</div></section>`)
 }
 function resetDialog(){show('reset',panelTitle('开始新课堂？')+'<p>确认后将清空本机这次课程的两轮记录。</p>'+btn('保留成绩','hide()')+btn('清空并重新入场','resetClass()',''))}
-function resetClass(){db={page:'home',sound:db.sound};g=null;home()}
+function resetClass(){db={page:'home',sound:db.sound,pending:db.pending};g=null;home()}
 function boot(){
  if(new URLSearchParams(location.search).has('home')){history.replaceState(null,'',location.pathname);return leaveGame()}
  if(db.page==='wait'&&!db.a)return resetClass()
