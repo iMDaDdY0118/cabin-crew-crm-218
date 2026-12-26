@@ -54,6 +54,7 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 .dialogue .readseat:enabled{background:#ffdf78;border-color:#dd9b11;color:#583608}
 .challengeLinks,.entries{display:grid;grid-template-columns:1.55fr 1fr;gap:8px}.race{background:#173f6a;color:white}.ranking{background:#e1eef8;color:#174579}.entries{grid-template-columns:1fr 1fr}.entries label{min-width:0;font-weight:700}.entries input{width:100%;min-width:0;text-align:left;font-size:16px;letter-spacing:0;padding:10px;border:1px solid #8eafc7;border-radius:10px;margin-top:6px}#entryError{color:#af2533;font-size:14px}#entryError:empty{display:none}#ranking{max-height:55dvh;overflow:auto}#ranking table{width:100%;font-size:14px;text-align:center;border-collapse:collapse;table-layout:fixed}#ranking th{position:sticky;top:0;background:#123b65;color:white;padding:10px 0}#ranking td{padding:12px 2px;border-bottom:1px solid #c4dded;overflow-wrap:anywhere}#ranking th:first-child,#ranking th:last-child{width:17%}#ranking .myRow{background:#c5f5e8;font-weight:800}#ranking td:last-child{font-weight:800;color:#006653}.verdict div{overflow-wrap:anywhere;min-width:0}.verdict div:last-child{max-width:56%}
 .standalone{display:block;padding:14px;color:#12665e;font-weight:bold;text-align:center}
+.homeKey{background:#e0f2ff;color:#164a70;font-size:14px;padding:7px 10px;border-radius:10px}.masthead .homeKey{margin-left:auto;margin-right:5px}.game .homeKey{margin:0;padding:6px;font-size:13px}.game .masthead .row{gap:4px}#modal .homeKey{background:transparent;color:#29557c;padding:4px}@media(max-width:365px){.game #phase{display:none}}
 </style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
@@ -180,17 +181,21 @@ function sound(f=560,d=.09){
 }
 function volume(){db.sound=!db.sound;save();$('vol').innerHTML=ico(db.sound?'sound':'mute');$('vol').setAttribute('aria-label',db.sound?'关闭音效':'开启音效');sound()}
 function vol(){return '<button id="vol" class="tiny" aria-label="'+(db.sound?'关闭音效':'开启音效')+'" onclick="volume()">'+ico(db.sound?'sound':'mute')+'</button>'}
-function topbar(){return '<div class="masthead"><span class="mark"><i class="logo">'+ico('plane',22)+'</i> 客舱课堂<span style="opacity:.6"> / </span> CRM</span>'+vol()+'</div>'}
+function leaveGame(){
+ cancelAnimationFrame(frame);db.live=null;exchange=null;g=null;home()
+}
+function homeKey(){return '<button class="homeKey" onclick="leaveGame()">首页</button>'}
+function topbar(){return '<div class="masthead"><span class="mark"><i class="logo">'+ico('plane',22)+'</i> 客舱课堂<span style="opacity:.6"> / </span> CRM</span>'+(db.page==='home'?'':homeKey())+vol()+'</div>'}
 function toast(txt,ms=1650){clearTimeout(flashTimer);$('flash').innerHTML=txt;flashTimer=setTimeout(()=>$('flash').textContent='',ms)}
 function hide(){modal.innerHTML='';layer='';last=performance.now();app.inert=false}
-function show(type,body){layer=type;modal.innerHTML='<section class="card stack" role="dialog" aria-modal="true">'+body+'</section>';app.inert=true;modal.querySelector('button')?.focus({preventScroll:true})}
-function go(page,cls,body){cancelAnimationFrame(frame);hide();toast('');document.body.className='';app.className=cls;app.innerHTML=topbar()+body+(storeOK?'':'<p class="note">浏览器不支持存档，请保持本页打开。</p>');window.scrollTo(0,0);db.page=page;save()}
+function show(type,body){layer=type;modal.innerHTML='<section class="card stack" role="dialog" aria-modal="true">'+body+homeKey()+'</section>';app.inert=true;modal.querySelector('button')?.focus({preventScroll:true})}
+function go(page,cls,body){cancelAnimationFrame(frame);hide();toast('');document.body.className='';app.className=cls;db.page=page;app.innerHTML=topbar()+body+(storeOK?'':'<p class="note">浏览器不支持存档，请保持本页打开。</p>');window.scrollTo(0,0);db.page=page;save()}
 const scoreAPI='https://flight-218-scoreboard.im-daddy.chatgpt.site/scores?round=3'
 const validLabel=v=>typeof v==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(v)&&!/[0-9]{7}/.test(v)
 const safeLabel=v=>validLabel(v)?v:''
 function challengeLinks(){return '<div class="challengeLinks">'+btn('第三轮 · 全舱挑战','brief(3)','race')+btn('总榜单','scores()','ranking')+'</div>'}
 function challengeForm(){
- return '<div class="note teal"><b>90 秒 · 计时结束才结算</b><p>先用托盘把水送到 4A、果汁送到 4J。第 20 秒起，前、中、后舱同时忙碌。你负责 4–6 排，可委派和接手任务。</p></div>'+
+ return '<div class="note teal"><b>90 秒 · 计时结束才结算</b><p>先用托盘把水送到 4A、果汁送到 4J。需求会逐渐加快，直至全舱高峰。你负责 4–6 排，可委派和接手任务。</p></div>'+
  '<div class="entries"><label>昵称<input id="nick" maxlength="12" placeholder="如 小飞" autocomplete="off" value="'+safeLabel(db.entry?.nick)+'"></label><label>班级代号<input id="group" maxlength="12" placeholder="如 A03" autocomplete="off" value="'+safeLabel(db.entry?.group)+'"></label></div>'+
  '<small>可以留空试玩。请勿填写真实姓名、工号或联系方式。</small><div role="alert" id="entryError"></div>'
 }
@@ -204,13 +209,11 @@ function challengeResult(){
  const c=db.c
  if(!c)return home()
  go('challenge','',`<section class="card stack"><div class="between"><span class="eyebrow">第三轮　/　全舱挑战</span><span class="tag">90 秒结束</span></div>
- <div class="verdict"><div><small>团队完成</small><h2>${c.done} 项</h2></div><div><b>${safeLabel(c.nick)||'游客'}</b><small>${safeLabel(c.group)||'本机练习'}</small></div></div>
- <div class="numbers">${stat('小林',c.lin)+stat('我',c.me)+stat('小夏',c.xia)}</div>
- ${bar(c,'全舱需求','')}
- <div class="note teal">本轮练习了 ${c.log.filter(l=>l.length).length} 种行为，成功委派 ${c.delegated} 项，主动帮助 ${c.log[2].length} 次。</div>
- ${c.nick?'<p class="small">推送后，昵称、班级代号与团队完成数将出现在公开总榜。每局仅记一次。</p>'+btn(c.sent?'已推送 · 查看总榜':'推送成绩',c.sent?'scores()':'scores(true)','cta'):'<p class="small">本次为游客试玩。下次开局前填写昵称与班级代号即可参与排名。</p>'}
- <details><summary>查看八项行为记录</summary>${rubric.map(([name],i)=>'<p><b>'+name+'</b>　'+c.log[i].length+' 次</p>').join('')}</details>
- ${btn('查看总榜单','scores()','sea')}${btn('再次挑战','brief(3)','direct')}${btn('返回首页','home()','')}</section>`)
+ <div class="verdict"><div><small>最终得分</small><h2>${c.done} 分</h2></div><div><b>${safeLabel(c.nick)||'游客'}</b><small>${safeLabel(c.group)||'本机练习'}</small></div></div>
+ <h2 class="center">${grade(c.done)}</h2>
+ ${c.nick?'<p class="small">推送后，昵称、班级代号与最终得分将出现在公开总榜。每局仅记一次。</p>'+btn(c.sent?'已推送 · 查看总榜':'推送成绩',c.sent?'scores()':'scores(true)','cta'):'<p class="small">本次为游客试玩。下次开局前填写昵称与班级代号即可参与排名。</p>'}
+
+ ${btn('查看总榜单','scores()','sea')}${btn('再次挑战','brief(3)','direct')}</section>`)
 }
 let requestNo=0
 async function scores(push=false){
@@ -236,7 +239,7 @@ async function scores(push=false){
    return '<tr'+(x===mine?' class="myRow"':'')+'><td>'+rank+'</td><td>'+safeLabel(x.nick)+'</td><td>'+safeLabel(x.cohort)+'</td><td>'+Number(x.score)+'</td></tr>'
   }).join('')
   state.textContent=(push?'已推送 · ':'')+(myRank?'本局第 '+myRank+' 名 · ':'')+'共 '+rows.length+' 条成绩'
-  box.innerHTML=rows.length?'<table><thead><tr><th>名次</th><th>昵称</th><th>班级</th><th>完成</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="note">还没有推送的成绩。</p>'
+  box.innerHTML=rows.length?'<table><thead><tr><th>名次</th><th>昵称</th><th>班级</th><th>得分</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="note">还没有推送的成绩。</p>'
  }catch{
   state.textContent=push?'暂未确认推送成功':'暂时无法读取榜单'
   const link=new URL('/',scoreAPI)
@@ -249,7 +252,7 @@ function home(){go('home','intro',`
  <section class="card stub"><div class="stubtop stack">
  <div class="between"><span class="eyebrow">BOARDING PASS</span><b class="tag">航班 218</b></div>
  <div class="route"><strong>单人挑战</strong><span></span>${ico('plane',22)}<span></span><strong class="grey">团队协作</strong></div>
- <div class="facts"><span><b>3</b>轮体验</span><i></i><span>每轮 <b>${duration}</b>秒</span><i></i><span>达标 <b>${target}</b> 项</span></div></div>
+ <div class="facts"><span><b>3</b>轮体验</span><i></i><span>每轮 <b>${duration}</b>秒</span><i></i><span>二轮达标 <b>${target}</b> 项</span></div></div>
  <div class="stubbase stack"><div class="small center">前两轮课堂练习 · 第三轮限时挑战</div>${btn('第一轮 · 查看玩法 '+ico('right'),'brief(1)')}${btn('直接练习第二轮 · 团队协作','retryTeam()','direct')}${challengeLinks()}</div></section>
  <div class="footnote">前两轮仅本机记录 · 第三轮可自愿推送成绩</div>`)}
 const rule=(icon,title,desc)=>'<div class="rule">'+icon+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>'
@@ -263,8 +266,8 @@ function brief(r){let team=r>1;go('ready'+r,'',`<section class="card stack">
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品，走到对应厨房后换取。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等待满 10 秒的旅客都会生气，座位变红。遇到内话中断，留意自己刚才做到哪里。')}
- <p class="small">${r===3?'第三轮按团队完成总量排名，同班可重复挑战，同分并列。只有点「推送成绩」后，昵称、班级代号和成绩才会公开给所有持链接者。':team?'第二轮达标 25 项后停止新增需求。热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
- ${btn('开始第'+'一二三'[r-1]+'轮 '+ico('right'),r===3?'startChallenge()':'launch('+r+')')}${r===3?btn('返回首页','home()',''):btn('直接进入第三轮','brief(3)','direct')}</section><p class="footnote">切出页面自动暂停</p>`)}
+ <p class="small">${r===3?'第三轮按最终得分排名，同班可重复挑战，同分并列。只有点「推送成绩」后，昵称、班级代号和成绩才会公开给所有持链接者。':team?'第二轮达标 25 项后停止新增需求。热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
+ ${btn('开始第'+'一二三'[r-1]+'轮 '+ico('right'),r===3?'startChallenge()':'launch('+r+')')}${r===3?'':btn('直接进入第三轮','brief(3)','direct')}</section><p class="footnote">切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
 function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>${grade(a.done)}</h2>
  <div class="kpi">${a.done}<small> / ${a.total} 项已完成</small></div><div class="line"><i class="before" style="width:${a.done/a.total*100}%"></i></div>
@@ -299,24 +302,41 @@ const privateJob=j=>team()&&zone(j)!==0&&!j.taken
 const supportTask=()=>g.jobs.find(j=>j.taken&&pending(j))
 const backJobs=()=>!g.forecast||supportTask()?[]:incoming().filter(j=>j.who===2&&zone(j)===2&&j.seat!=='9C')
 const assigned=()=>g.missTrip||g.jobs.find(j=>j.passed&&j.s!=='done')
-const readyHelp=()=>team()&&g.t>=warmEnd&&!assigned()&&outgoing().length>0
+const readyHelp=()=>team()&&g.t>=lessonEnd()&&!assigned()&&outgoing().length>0
 function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并送达等待较久的 '+j.seat);j.by=j.who;g.verified++;j.when=g.t;if(privateJob(j))return;sound(720);note(members[j.who]+'送达 '+j.seat+' · 旅客已确认',1.3)}
 
 const stages=['排','时','帮','分','求','查','验','复']
 const team=()=>g.r>=2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
+const lessonEnd=()=>g.r===3?9:warmEnd
+const allJobs=()=>g.archive?.length?g.archive.concat(g.jobs):g.jobs
+function challengeScore(){
+ const n=[0,0,0]
+ for(const j of allJobs())if(j.s==='done')n[j.by??j.who]++
+ return n[0]+Math.min(15,n[1])+Math.min(15,n[2])
+}
+function newRequests(){
+ for(let i=0;i<3;i++){
+  if(g.t<g.nextWave[i])continue
+  const j=g.jobs.filter(x=>zone(x)===i&&x.s==='done'&&g.t-x.when>8).sort((a,b)=>a.when-b.when)[0]
+  if(!j)continue
+  g.archive.push(j)
+  g.jobs[j.id]={id:j.id,seat:j.seat,k:i===2?(j.k===2?1:2):(j.k+1)%2,at:g.t,s:'open',who:0}
+  g.nextWave[i]+=i===0?4:4.5
+ }
+}
 function challengeJobs(){
  const list=[[0,'4A',0],[0,'4J',1]]
  for(const [seats,times] of [
- ['1A 2C 3L 1J 2L 3C 1C 2A 3J 1L 2J 3A',[20,20,20,24,29,35,42,49,56,64,72,81]],
- ['5L 6C 5C 6J 4C 5J 6L 4L 5A 6A',[20,20,20,24,29,36,45,55,68,80]],
- ['9C 7A 8J 7L 9L 8A 7J 9A 8C 7C 8L 9J',[20,20,20,23,28,34,41,48,55,63,71,80]]]){
-  seats.split(' ').forEach((seat,i)=>list.push([times[i],seat,(i+Number(seat[0]))%3]))
+ ['1A 2C 3L 1J 2L 3C 1C 2A 3J 1L 2J 3A',[2,9,15,20,25,29,33,37,41,45,49,53]],
+ ['5L 6C 5C 6J 4C 5J 6L 4L 5A 6A',[9,14,18,22,26,30,34,38,42,46]],
+ ['9C 7A 8J 7L 9L 8A 7J 9A 8C 7C 8L 9J',[4,11,17,22,26,30,34,38,42,46,50,54]]]){
+  seats.split(' ').forEach((seat,i)=>list.push([times[i],seat,Number(seat[0])<4?i%2:Number(seat[0])>=7?(i%3===1?0:2):(i+Number(seat[0]))%3]))
  }
  return list
 }
 function make(r){
  const jobs=(r===3?challengeJobs():script).map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:seat==='6A'?85:at):(r===1&&seat==='4J'?10:at),seat,k,s:'open',who:0}))
- return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
+ return {r,t:0,jobs,archive:[],nextWave:[50,57,58],people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
 function launch(r){g=db.live=make(r);if(r===3)g.entry={...db.entry,run:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')};db.page='play';sound();mount(false)}
 function retryTeam(){db.b=null;brief(2)}
@@ -324,7 +344,7 @@ function note(s,d=2.3){g.notice=s;g.ends=g.t+d}
 function mark(k,desc){g.chance[k]=true;g.log[k].push(Math.floor(g.t)+' 秒 · '+desc);}
 function sorted(){return openJobs().sort((a,b)=>a.at-b.at||a.id-b.id)}
 function priorityChoice(j){
- if(g.t<warmEnd)return false
+ if(g.t<lessonEnd())return false
  const list=sorted().filter(x=>!committed(x))
  return list.includes(j)&&list.length>1&&(angry(j)||(j.at===list[0].at&&j.at<list[list.length-1].at))
 }
@@ -356,7 +376,7 @@ function stock(k){
   if(my().busy?.type==='shop'||my().busy?.type==='walk')my().busy=null
   g.queue=[]
   if(g.tray[0]===k){note('已取消更换，手持'+caps[k]);return}
- }else if(g.t<warmEnd){
+ }else if(g.t<lessonEnd()){
   let j=g.jobs.find(x=>x.k===k&&pending(x))
   if(!j||j.s!=='open'||packed(k)){g.lessonRetry=true;return}
  }
@@ -365,11 +385,11 @@ function stock(k){
 
  g.queue.push({type:'shop',k});sound(430);note('去取'+caps[k]+'，可以预点座位',1.2)
 }
-function discard(i){if(g.t<warmEnd&&g.tray[i]!=null){g.lessonRetry=true;return}if(g.tray[i]!=null){g.tray.splice(i,1);note('已移除物品，请重新取用')}}
+function discard(i){if(g.t<lessonEnd()&&g.tray[i]!=null){g.lessonRetry=true;return}if(g.tray[i]!=null){g.tray.splice(i,1);note('已移除物品，请重新取用')}}
 function touchSeat(id){
  let j=g.jobs[id];if(privateJob(j)){if(zone(j)===2&&supportTask())toast('座位不符，尚未送达');else toast('该区域由'+members[zone(j)]+'负责');return}if(!pending(j)){note(j.s==='done'?(j.who?members[j.who]+' 已送达 · 旅客确认收到':'这位旅客已收到物品'):'请选择亮起的需求气泡');return}
  if(g.phone)return
- if(team()&&g.t<warmEnd&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))){g.lessonRetry=true;return}
+ if(team()&&g.t<lessonEnd()&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))){g.lessonRetry=true;return}
 
  if(j.s==='report')return inspect(id)
 
@@ -384,7 +404,7 @@ function touchSeat(id){
 function move(p,y,dt){let dist=y-p.y,speed=.72*dt;p.y+=Math.sign(dist)*Math.min(Math.abs(dist),speed);return Math.abs(dist)<=speed}
 // Only the team round limits simultaneous angry passengers.
 function updateMoods(){
- const waited=j=>g.t-Math.max(warmEnd,j.at)+(j.impatience||0)
+ const waited=j=>g.t-Math.max(lessonEnd(),j.at)+(j.impatience||0)
  const waiting=g.jobs.filter(j=>pending(j)&&(team()&&zone(j)||!j.who&&j.s==='open')&&waited(j)>=10)
  if(!team()){g.upset=waiting.map(j=>j.id);return}
  waiting.sort((a,b)=>waited(b)-waited(a)||a.id-b.id)
@@ -497,7 +517,7 @@ function resumeCall(){
 }
 function paceTeam(){
  if(g.r===3){
-  if(!g.forecast&&g.t>=warmEnd){g.forecast=true;g.waveAt=g.t;sound(670,.3);toast('全舱高峰 · 前中后舱同时忙碌',2200)}
+  if(!g.forecast&&g.t>=20){g.forecast=true;g.waveAt=g.t;sound(670,.3);note('全舱需求增加，请留意同事的工作量',2)}
   return
  }
  // Give the centre up to six extra seconds to clear the first wave.
@@ -510,6 +530,7 @@ function paceTeam(){
 function tick(dt){
  if(g.phone)return
  let before=g.t;g.t=Math.min(duration,g.t+dt);if(duration-g.t<1e-7)g.t=duration
+ if(g.r===3)newRequests()
  if(team())paceTeam()
  for(let j of g.jobs){
   if(j.at>g.t||j.announced)continue
@@ -526,7 +547,7 @@ function tick(dt){
   if(j.at>0&&!privateJob(j)&&!j.cover)sound(510,.08)
  }
  let changeAt=(team()?(g.waveAt??Infinity):rearStart)+1
- if(before<changeAt&&g.t>=changeAt){
+ if(g.r!==3&&before<changeAt&&g.t>=changeAt){
   let j=g.jobs.find(x=>x.seat==='9C');j.k=1
   if(j.s==='give'||j.s==='hand'){if(j.who){g.people[j.who].busy=null;j.s='queue'}else {my().busy=null;j.s='open';g.loaded=0;g.focus=j.id}}
   if(!team())toast('9C 改要果汁 · 请核对新需求',2400)
@@ -553,8 +574,8 @@ function tick(dt){
 
 function supply(k){return '<button id="s'+k+'" class="supply" onclick="stock('+k+')">'+art(gift(k),30)+caps[k]+'</button>'}
 function mount(resume){
- g=db.live;if(!team()&&g.limit>1){g.limit=1;g.tray=g.tray.slice(0,1);g.queue=[]}if(g.stopped||g.t<g.callEnd){g.phone=true;delete g.stopped;delete g.callEnd}pick=0;hide();toast('');paintKey='';document.body.className=team()?'play zones':'play';app.className='game'
- app.innerHTML=`<header class="masthead"><div class="row">${vol()}<span id="phase"></span></div><span class="clock" id="time">01:30</span><div class="row"><span class="counts" id="counts"></span><button class="tiny" aria-label="暂停" onclick="pauseGame()">${ico('pause')}</button></div></header>
+ g=db.live;g.archive??=[];g.nextWave??=[50,57,58];if(!team()&&g.limit>1){g.limit=1;g.tray=g.tray.slice(0,1);g.queue=[]}if(g.stopped||g.t<g.callEnd){g.phone=true;delete g.stopped;delete g.callEnd}pick=0;hide();toast('');paintKey='';document.body.className=team()?'play zones':'play';app.className='game'
+ app.innerHTML=`<header class="masthead"><div class="row">${homeKey()}${vol()}<span id="phase"></span></div><span class="clock" id="time">01:30</span><div class="row"><span class="counts" id="counts"></span><button class="tiny" aria-label="暂停" onclick="pauseGame()">${ico('pause')}</button></div></header>
  <div class="track"><i id="timerbar"></i></div>
  <div class="plane">
  <div class="galley"><small>前舱</small>${supply(0)+supply(1)}</div>
@@ -571,10 +592,10 @@ function mount(resume){
 }
 function paint(){
  let sec=Math.ceil(duration-g.t),done=g.jobs.filter(j=>j.s==='done').length,alert=alerts(),next=sorted(),a=my().busy
- let phase=g.t<warmEnd?(team()?'① 托盘':'① 热身'):g.r===3?'全舱高峰':(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
+ let phase=g.t<lessonEnd()?(team()?'① 托盘':'① 热身'):g.r===3?(g.t<20?'渐忙':'高峰'):(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
  if($('phase').textContent!==phase)$('phase').textContent=phase
  $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('time').className='clock'+(sec<11?' urgent':'');$('timerbar').style.width=(100-g.t/duration*100)+'%'
- let count=g.met?'达标 <b>'+done+'</b>项':(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
+ let count=g.r===3?'<b>'+challengeScore()+'</b> 分':g.met?'达标 <b>'+done+'</b>项':(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
  let txt=a?.type==='hand'?g.jobs[a.id].seat+' 交付中 '+Math.max(.1,a.left).toFixed(1)+' 秒 · 可预选物品'+(g.queue.length?'（排队 '+g.queue.length+'）':''):g.t<g.ends?g.notice:g.t<5?(team()?'点物品，再点标着「我」的座位':'先点上方的水，再点 4A'):next.length?(team()?'个人待办 '+next.length+' 项 · 找标着「我」的座位':'待办 '+next.length+' 项 · 点物品再点座位'):'继续观察新的旅客需求'
  let click=null
 
@@ -583,7 +604,7 @@ function paint(){
  else if(alert.length){txt=alert[0].seat+' 旅客：“我还没有收到。”　核实回报';click=()=>inspect(alert[0].id)}
  else if(team()&&spare().length&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
  let aftRush=team()&&backJobs().length>0
- let midRush=team()&&g.t>=warmEnd&&!g.forecast&&next.length>=2
+ let midRush=team()&&g.t>=lessonEnd()&&!g.forecast&&next.length>=2
  if(team()){
   $('map').classList.toggle('midRush',midRush)
   $('map').classList.toggle('aftRush',aftRush)
@@ -591,13 +612,13 @@ function paint(){
   $('assist').classList.toggle('guide',aftRush)
  }
  if(!team()&&a?.type==='shop'&&g.tray.length)txt='手持'+caps[g.tray[0]]+' · 前往'+(stockY(a.k)?'后舱':'前舱')+'换取'+caps[a.k]
- if(team()&&g.t<warmEnd){txt=trayLesson();click=null
+ if(team()&&g.t<lessonEnd()){txt=trayLesson();click=null
   if(g.lessonRetry){g.lessonRetry=false;$('hint').animate?.([{background:'#ffd27a'},{background:'#e2fff3'}],{duration:700})}
  }
  let h=$('hint');if(h.dataset.text!==txt){h.dataset.text=txt;h.innerHTML=ico(click?'right':'info',17)+txt;h.className='hint'+(click?' action':'');h.onclick=click;h.tabIndex=click?0:-1;h.onkeydown=e=>{if(click&&e.key==='Enter')click()}}
  for(let j of g.jobs){
   let el=$('j'+j.id),u=j.s==='open',age=g.t-j.at,open=!privateJob(j)&&!j.taken&&released(j)&&(j.s!=='done'||g.t-j.when<.65),flag=j.s==='report'
-  let cls='seat '+(!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(angry(j)?'angry':g.t<warmEnd||age<5?'':'wait'):'mine')+((open&&g.focus===j.id&&u)?' focus':'')
+  let cls='seat '+(!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(angry(j)?'angry':g.t<lessonEnd()||age<5?'':'wait'):'mine')+((open&&g.focus===j.id&&u)?' focus':'')
   let mood=team()&&zone(j)&&angry(j)
   if(mood)cls+=' angry mood'
   let id=cls+j.s+j.who+j.k+open
@@ -621,27 +642,27 @@ function paint(){
  })
  let tk=g.tray.join('-')
  if(team()&&$('tray').dataset.k!==tk){$('tray').dataset.k=tk;$('tray').innerHTML=rep(g.limit,i=>g.tray[i]==null?'<span>空</span>':'<span class="full" role="button" aria-label="移除'+caps[g.tray[i]]+'" onclick="discard('+i+')">'+gift(g.tray[i])+'</span>')}
- if(team()&&(g.t<warmEnd||$('map').dataset.lesson==='on')){
-  $('map').dataset.lesson=g.t<warmEnd?'on':'off'
-  const loading=g.t<warmEnd&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))
+ if(team()&&(g.t<lessonEnd()||$('map').dataset.lesson==='on')){
+  $('map').dataset.lesson=g.t<lessonEnd()?'on':'off'
+  const loading=g.t<lessonEnd()&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))
   $('p0').classList.toggle('trayTip',loading)
   if(loading&&my().y<.13)$('p0').classList.add('low')
   for(let j of g.jobs.slice(0,2)){
    $('s'+j.k).classList.toggle('lesson',loading&&!packed(j.k))
-   $('j'+j.id).classList.toggle('lesson',g.t<warmEnd&&!loading&&j.s==='open'&&!committed(j))
+   $('j'+j.id).classList.toggle('lesson',g.t<lessonEnd()&&!loading&&j.s==='open'&&!committed(j))
   }
  }
  for(let k=0;k<3;k++)$('s'+k).classList.toggle('active',g.queue.some(q=>q.k===k)||a?.k===k)
  if(team()){
   let strip=$('priority'),tasks=next.filter(j=>!committed(j)),stamp=tasks.length+':'+tasks.slice(0,2).map(j=>j.id+'_'+Math.floor(g.t-j.at)+'_'+j.k+angry(j)).join(',')
-  if(g.t<warmEnd){
+  if(g.t<lessonEnd()){
    if(done===2){if(strip.dataset.queue!=='complete'){strip.dataset.queue='complete';strip.innerHTML='<b>高效管理时间</b>　接下来留意中舱需求'}}
    else if(strip.dataset.queue!=='tray'){strip.dataset.queue='tray';strip.innerHTML='<b>托盘练习</b>　4A 水　＋　4J 果汁'}
   }else if(strip.dataset.queue!==stamp){
    strip.dataset.queue=stamp
    strip.innerHTML=tasks.length?'<b>优先安排</b>'+tasks.slice(0,2).map(j=>'<span class="waitInfo '+(angry(j)?'hot':g.t-j.at>=5?'waiting':'')+'"><strong>'+j.seat+'</strong>'+art(gift(j.k),18)+'<small>已等 '+Math.floor(g.t-j.at)+'秒</small></span>').join('')+(tasks.length>2?'<span>+'+(tasks.length-2)+'</span>':''):'<span>暂无待安排任务</span>'
   }
-  $('assist').disabled=g.t<warmEnd
+  $('assist').disabled=g.t<lessonEnd()
 
   let onDuty=assigned();$('ask').textContent=onDuty?onDuty.seat+(onDuty.s==='report'?' 待核实':' 委派中'):'寻求帮助'
   $('ask').disabled=!readyHelp();$('ask').classList.toggle('support',readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
@@ -669,7 +690,7 @@ window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
 
 function panelTitle(s){return '<div class="between"><h2>'+s+'</h2>'+btn('×','hide()','close')+'</div>'}
 function historyPanel(){
- let logs=g.jobs.filter(j=>!privateJob(j)&&j.who&&(j.s==='done'||j.passed)).sort((a,b)=>(b.when??99)-(a.when??99))
+ let logs=allJobs().filter(j=>!privateJob(j)&&j.who&&(j.s==='done'||j.passed)).sort((a,b)=>(b.when??99)-(a.when??99))
  return logs.length?'<details><summary>组员交付记录 · '+g.verified+' 项已收到</summary><div class="history">'+logs.map(j=>'<p>'+members[j.who]+' · '+taskName(j)+' · '+(j.s==='done'?Math.floor(j.when)+' 秒 已收到':j.s==='report'?'待核实':'执行中')+'</p>').join('')+'</div></details>':''
 }
 let exchange=null
@@ -736,7 +757,7 @@ function judge(yes){
   return
  }
  if(!readyHelp()||!outgoing().includes(j))return
- j.fastTrack=priorityChoice(j);j.who=i;j.s='queue';j.order=g.t;j.doubleCheck=g.jobs.filter(x=>x.passed).length===1;j.passed=true;g.readOnce=true
+ j.fastTrack=priorityChoice(j);j.who=i;j.s='queue';j.order=g.t;j.doubleCheck=allJobs().filter(x=>x.passed).length===1;j.passed=true;g.readOnce=true
  if(g.focus===id)g.focus=null
  if(g.recovery?.id===id)g.recovery=null
 
@@ -785,11 +806,11 @@ const rubric=[
  ['核实是否达到预期结果','听到“已完成”后，仍要核实实际结果，发现差异就跟进。','点闪动的「核实」座位，核对旅客反馈，要求补送并跟踪结果。'],
  ['处理中断并恢复工作','从最近一次已核实的步骤恢复，留意中断期间的变化。','关闭内话后，亲自先把原物品送到原座位才记「复」。改送其他旅客照常计单。']]
 function finish(){
- let j=g.jobs,b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
+ let j=allJobs(),b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
  db.live=null;sound(980,.4)
- if(g.r===3){db.c={...b,...g.entry};challengeResult()}else if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
+ if(g.r===3){db.c={...b,...g.entry,done:challengeScore()};challengeResult()}else if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
 }
-const grade=n=>n>=target?'你太棒了':n>=15?'不错':'再接再厉'
+const grade=n=>n>40?'你无敌了！':n>=target?'你太棒了':n>=15?'不错':'再接再厉'
 function verdict(b){return '<div class="verdict"><div><small>总评价</small><h2>'+grade(b.done)+'</h2></div><div><b>'+b.done+' 项</b><small>团队完成　目标 '+target+' 项</small></div></div>'}
 const percent=a=>Math.round(a.done/a.total*100)
 function bar(a,s,c){return '<div><div class="between"><b>'+s+'</b><b>'+a.done+' / '+a.total+'　'+percent(a)+'%</b></div><div class="line" style="margin-top:8px"><i class="'+c+'" style="width:'+percent(a)+'%"></i></div></div>'}
@@ -825,6 +846,7 @@ function report(){
 function resetDialog(){show('reset',panelTitle('开始新课堂？')+'<p>确认后将清空本机这次课程的两轮记录。</p>'+btn('保留成绩','hide()')+btn('清空并重新入场','resetClass()',''))}
 function resetClass(){db={page:'home',sound:db.sound};g=null;home()}
 function boot(){
+ if(new URLSearchParams(location.search).has('home')){history.replaceState(null,'',location.pathname);return leaveGame()}
  if(db.page==='wait'&&!db.a)return resetClass()
  switch(db.page){
  case 'ready1':brief(1);break
