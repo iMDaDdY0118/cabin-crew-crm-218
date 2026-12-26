@@ -261,7 +261,7 @@ function brief(r){let team=r>1;go('ready'+r,'',`<section class="card stack">
  <h2>${r===3?'全舱高峰挑战':team?'你只负责 4–6 排':'先试试独自服务'}</h2>
  ${r===3?challengeForm():team?
  rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。中舱积压或你支援后舱时，空闲的小林会分担新单。你的托盘最多装 3 件。')+
- rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。选「不是」后，点复述的座位号更正，再点「是」确认。')+
+ rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。复述有误时点「不是」，点座位号更正后再确认。同事送完后，点座位核实。')+
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品，走到对应厨房后换取。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
@@ -295,19 +295,20 @@ function drawRows(){
  })
 }
 const zone=j=>Number(j.seat[0])<=3?1:Number(j.seat[0])>=7?2:0
-const spare=()=>[1,2].filter(i=>activeJobs(i).length===0)
+const canDelegateTo=i=>!alerts().some(j=>j.who===i)
+const spare=()=>[1,2].filter(i=>canDelegateTo(i)&&activeJobs(i).length===0)
 const outgoing=()=>sorted().filter(j=>!committed(j)&&!j.taken)
 const incoming=()=>g.jobs.filter(j=>j.s==='queue'&&!j.passed&&!j.retry&&activeJobs(j.who).length>1).sort((a,b)=>activeJobs(b.who).length-activeJobs(a.who).length||a.at-b.at)
 const privateJob=j=>team()&&zone(j)!==0&&!j.taken
 const supportTask=()=>g.jobs.find(j=>j.taken&&pending(j))
 const backJobs=()=>!g.forecast||supportTask()?[]:incoming().filter(j=>j.who===2&&zone(j)===2&&j.seat!=='9C')
-const assigned=()=>g.missTrip||g.jobs.find(j=>j.passed&&j.s!=='done')
-const readyHelp=()=>team()&&g.t>=lessonEnd()&&!assigned()&&outgoing().length>0
+const assigned=()=>g.missTrip||g.jobs.find(j=>j.passed&&j.s!=='done'&&j.s!=='report')
+const readyHelp=()=>team()&&g.t>=warmEnd&&alerts().length<2&&!assigned()&&outgoing().length>0
 function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并送达等待较久的 '+j.seat);j.by=j.who;g.verified++;j.when=g.t;if(privateJob(j))return;sound(720);note(members[j.who]+'送达 '+j.seat+' · 旅客已确认',1.3)}
 
 const stages=['排','时','帮','分','求','查','验','复']
 const team=()=>g.r>=2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
-const lessonEnd=()=>g.r===3?9:warmEnd
+const lessonEnd=()=>team()?9:warmEnd
 const allJobs=()=>g.archive?.length?g.archive.concat(g.jobs):g.jobs
 function challengeScore(){
  const n=[0,0,0]
@@ -335,7 +336,7 @@ function challengeJobs(){
  return list
 }
 function make(r){
- const jobs=(r===3?challengeJobs():script).map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:seat==='6A'?85:at):(r===1&&seat==='4J'?10:at),seat,k,s:'open',who:0}))
+ const jobs=(r===3?challengeJobs():script).map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:({'5C':9,'6J':14,'4C':25,'6A':85}[seat]??at)):(r===1&&seat==='4J'?10:at),seat,k,s:'open',who:0}))
  return {r,t:0,jobs,archive:[],nextWave:[50,57,58],people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
 function launch(r){g=db.live=make(r);if(r===3)g.entry={...db.entry,run:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')};db.page='play';sound();mount(false)}
@@ -474,8 +475,8 @@ function colleague(i,dt){
    }else toast(members[i]+' 误送至 '+j.seat+' · 本次不计分')
    return
   }
-  if(!j.retry&&j.passed&&j.doubleCheck){
-   j.s='report';g.chance[6]=true;note(j.seat+' 仍在呼叫 · 请核实送达结果',3);sound(360,.2)
+  if(!j.retry&&j.passed){
+   j.s='report';g.chance[6]=true;note(j.seat+' 交付回报 · 请核实送达结果',3);sound(360,.2)
   }else received(j)
  }
 }
@@ -592,7 +593,7 @@ function mount(resume){
 }
 function paint(){
  let sec=Math.ceil(duration-g.t),done=g.jobs.filter(j=>j.s==='done').length,alert=alerts(),next=sorted(),a=my().busy
- let phase=g.t<lessonEnd()?(team()?'① 托盘':'① 热身'):g.r===3?(g.t<20?'渐忙':'高峰'):(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
+ let phase=g.t<lessonEnd()?(team()?'① 托盘':'① 热身'):g.r===3?(g.t<20?'渐忙':'高峰'):g.t<20?'热身':(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
  if($('phase').textContent!==phase)$('phase').textContent=phase
  $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('time').className='clock'+(sec<11?' urgent':'');$('timerbar').style.width=(100-g.t/duration*100)+'%'
  let count=g.r===3?'<b>'+challengeScore()+'</b> 分':g.met?'达标 <b>'+done+'</b>项':(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
@@ -601,10 +602,10 @@ function paint(){
 
  if(team()&&supportTask()){let x=supportTask();txt=x.s==='hand'?x.seat+' 交付中 · 请等待送达':'已接手 · '+taskName(x)+'　后舱'}
  else if(team()&&backJobs().length){txt='小夏：“我忙不过来啦！”　后舱还有 '+activeJobs(2).length+' 项'}
- else if(alert.length){txt=alert[0].seat+' 旅客：“我还没有收到。”　核实回报';click=()=>inspect(alert[0].id)}
+ else if(alert.length){txt=alert.map(j=>j.seat).join('、')+' 待核实 · 点击查看旅客反馈';click=()=>alert.length>1?verifyList():inspect(alert[0].id)}
  else if(team()&&spare().length&&readyHelp()&&next.length>=2&&!g.readOnce){txt=members[helper(outgoing()[0])]+'：“我这边有空，可以接一单。”';click=help}
  let aftRush=team()&&backJobs().length>0
- let midRush=team()&&g.t>=lessonEnd()&&!g.forecast&&next.length>=2
+ let midRush=team()&&g.t>=warmEnd&&!g.forecast&&next.length>=2
  if(team()){
   $('map').classList.toggle('midRush',midRush)
   $('map').classList.toggle('aftRush',aftRush)
@@ -634,7 +635,7 @@ function paint(){
   if(deliver)runner.style.setProperty('--progress',((1-b.left/3.5)*100)+'%')
   if(runner.dataset.k!==String(k)){runner.dataset.k=String(k);runner.querySelector('.bag').innerHTML=k==null?'':gift(k)}
   if(team()){
-   let el=$('u'+i),n=i?activeJobs(i).length:next.length+Number(a?.type==='hand'),s=b?.misdirected?'送往 '+g.missTrip.seat:n?(i?n+' 项在手':n+' 项待办'):(i?'空闲':'无待办')
+   let el=$('u'+i),n=i?activeJobs(i).length:next.length+Number(a?.type==='hand'),s=i&&alert.some(x=>x.who===i)?alert.find(x=>x.who===i).seat+' 待核实':b?.misdirected?'送往 '+g.missTrip.seat:n?(i?n+' 项在手':n+' 项待办'):(i?'空闲':'无待办')
    if(el.dataset.s===s)return
    el.dataset.s=s;el.className='crew '+(!i?'self':n>1?'busy':'')
    el.innerHTML='<i class="art">'+avatar(i)+'</i><div>'+members[i]+' '+['4–6','1–3','7–9'][i]+'<small>'+s+'</small><div class="mini"><i style="height:3px;width:'+Math.min(100,n*33)+'%"></i></div></div>'
@@ -665,7 +666,7 @@ function paint(){
   $('assist').disabled=g.t<lessonEnd()
 
   let onDuty=assigned();$('ask').textContent=onDuty?onDuty.seat+(onDuty.s==='report'?' 待核实':' 委派中'):'寻求帮助'
-  $('ask').disabled=!readyHelp();$('ask').classList.toggle('support',readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
+  $('ask').disabled=!readyHelp()&&alert.length<2;$('ask').classList.toggle('support',readyHelp());$('assist').classList.toggle('ready',!!backJobs().length)
  }
 }
 function loop(now){
@@ -683,7 +684,7 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play'||g.phone)return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品，走到对应厨房后换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()')+(g.r!==3?btn('结束本轮，进入第三轮','brief(3)','direct'):''))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品，走到对应厨房后换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」确认送达或安排补送。</div>'+historyPanel():'')+btn('回到客舱','hide()')+(g.r!==3?btn('结束本轮，进入第三轮','brief(3)','direct'):''))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
@@ -694,8 +695,13 @@ function historyPanel(){
  return logs.length?'<details><summary>组员交付记录 · '+g.verified+' 项已收到</summary><div class="history">'+logs.map(j=>'<p>'+members[j.who]+' · '+taskName(j)+' · '+(j.s==='done'?Math.floor(j.when)+' 秒 已收到':j.s==='report'?'待核实':'执行中')+'</p>').join('')+'</div></details>':''
 }
 let exchange=null
+function verifyList(){
+ show('verifyList',panelTitle('暂无法提供帮助')+'<p>两位同事都在等待核实。点选旅客，核实后对应同事可再次接单。</p>'+alerts().map(j=>btn(members[j.who]+' · '+taskName(j)+'　核实','inspect('+j.id+')','sea')).join(''))
+}
 function help(){
- if(!readyHelp()||layer)return
+ if(layer)return
+ if(alerts().length>=2)return verifyList()
+ if(!readyHelp())return
  mark(4,'向团队发出支援请求');save();sound(660);listRequests()
 }
 function listRequests(){
@@ -707,7 +713,7 @@ function listRequests(){
  return '<button class="task" '+(allow?'onclick="offer('+j.id+')"':'disabled')+'>'+art(avatar(((+j.seat[0]-1)*13+'ACJL'.indexOf(j.seat[1])*3)%8+3),32)+'<b>'+j.seat+'</b>'+art(gift(j.k),25)+'<span class="grow">'+caps[j.k]+(angry(j)?' 😠':'')+'</span><small>'+status+'</small></button>'
  }).join('')+'</div>':'<p>暂无未完成的需求。</p>')+'<small>选择自己的待办。已在执行或已交接的需求仅供查看。</small>')
 }
-function helper(j){if(g.t>=rearStart-6)return 1;return [1,2].sort((a,b)=>activeJobs(a).length-activeJobs(b).length||Math.abs(g.people[a].y-stockY(j.k))-Math.abs(g.people[b].y-stockY(j.k)))[0]}
+function helper(j){if(g.t>=rearStart-6&&canDelegateTo(1))return 1;return [1,2].filter(canDelegateTo).sort((a,b)=>activeJobs(a).length-activeJobs(b).length||Math.abs(g.people[a].y-stockY(j.k))-Math.abs(g.people[b].y-stockY(j.k)))[0]}
 function offer(id){
  let j=g.jobs[id]
  if(!readyHelp()||layer!=='send'||!outgoing().includes(j))return
@@ -787,11 +793,21 @@ function acceptJob(id){
 function inspect(id){
  let j=g.jobs[id]
  if(j.s!=='report')return
+ if(!j.doubleCheck)return show('inspect',panelTitle('核实旅客反馈')+
+ rule(art(avatar(j.who),48),members[j.who]+' 回报',taskName(j)+' 已送达。')+
+ rule(art(avatar(3+id%8),48),j.seat+' 旅客','“我收到'+caps[j.k]+'了，谢谢！”')+
+ btn('确认已收到','verifyReceipt('+id+')'))
  show('inspect',panelTitle('核实旅客反馈')+rule(art(avatar(j.who),48),members[j.who]+' 回报','“'+(j.badRead?otherSeat(j):j.seat)+' 的'+caps[j.k]+'已送达。”')+
  rule(art(avatar(3+id%8),48),j.seat+' 旅客','“我还没有收到'+caps[j.k]+'。”')+'<p class="note">'+(j.badRead?'复述的座位与原始需求不一致。':'送达回报和旅客反馈不一致。')+'核对后安排补送，旅客确认收到才计入完成。</p>'+btn('请'+members[j.who]+'补送至 '+j.seat,'redeliver('+id+')'))
 }
+function verifyReceipt(id){
+ const j=g.jobs[id]
+ if(j.s!=='report'||j.doubleCheck||layer!=='inspect')return
+ mark(6,'核实 '+taskName(j)+' 已收到')
+ received(j);hide();paint();save()
+}
 function redeliver(id){
- let j=g.jobs[id];if(j.s!=='report')return
+ let j=g.jobs[id];if(j.s!=='report'||!j.doubleCheck)return
  j.s='queue';j.order=-1;j.retry=true;j.badRead=false;mark(6,'核实 '+j.seat+' 未收到，安排补送')
  hide();note('补送中 · 旅客确认后会自动回报',3);paint();save()
 }
@@ -803,7 +819,7 @@ const rubric=[
  ['委派任务','说清交给谁、做什么、何时完成、怎样反馈。','选择待办并核对复述，交接成功后组员自动接单。'],
  ['寻求和接受援助','发现自己忙不过来时，及时把需要的支持说清楚。','出现积压、同事有空时，点「寻求帮助」让同事分担。'],
  ['监测、审查与交叉检查','执行前对照原始信息，追踪执行过程中的偏差并及时纠正。','若座位不一致，选「不是」，点复述中的座位号更正后再点「是」。'],
- ['核实是否达到预期结果','听到“已完成”后，仍要核实实际结果，发现差异就跟进。','点闪动的「核实」座位，核对旅客反馈，要求补送并跟踪结果。'],
+ ['核实是否达到预期结果','听到“已完成”后，仍要核实实际结果，发现差异就跟进。','点「核实」座位查看反馈。收到则确认，未收到则安排补送。核实前该同事不能再接委派。'],
  ['处理中断并恢复工作','从最近一次已核实的步骤恢复，留意中断期间的变化。','关闭内话后，亲自先把原物品送到原座位才记「复」。改送其他旅客照常计单。']]
 function finish(){
  let j=allJobs(),b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
@@ -828,12 +844,12 @@ function compare(){
  <span>个人有效取送趟数</span><span>${a.trips}</span><span>${b.trips}</span>
  <span>工作中断</span><span>${a.calls}</span><span>${b.calls}</span></section>
  <div class="note teal"><b>为什么一个人做不完？</b><p>全舱 ${script.length} 项需求，仅交付就需 ${script.length*3.5} 秒，已经超过本轮 ${duration} 秒。可以把哪些工作交给同事？</p></div>
- <p class="small">第二轮满 25 项后停止新增需求。第一轮一次取一件，第二轮可用托盘合并取送并自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项回报和旅客反馈不符，未计入完成。':''}</p>
+ <p class="small">第二轮满 25 项后停止新增需求。第一轮一次取一件，第二轮可用托盘合并取送并自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项交付回报待核实，未计入完成。':''}</p>
  ${btn('看我的八项行为 '+ico('right'),'report()')}${btn('重玩第二轮','retryTeam()','sea')}${challengeLinks()}</section>`)
 }
 function report(){
  let b=db.b,recorded=b.log.filter(l=>l.length).length,miss=b.chance.findIndex((c,i)=>c&&!b.log[i].length)
- let msg=b.failed?'误确认让同事跑错了座位，原旅客会更快失去耐心。下次先对照原需求，有误时选「不是」，点座位号更正后再点「是」。':b.resend?'补送后仍需回访。交给同事之后，你打算怎样跟踪结果？':b.unconfirmed?'还有 '+b.unconfirmed+' 项回报与旅客反馈不符。你会通过什么证据确认旅客已收到？':miss>=0?rubric[miss][2]:'换一个航班场景，说说你会怎样分工、怎样知道工作真的完成了。'
+ let msg=b.failed?'误确认让同事跑错了座位，原旅客会更快失去耐心。下次先对照原需求，有误时选「不是」，点座位号更正后再点「是」。':b.resend?'补送后仍需回访。交给同事之后，你打算怎样跟踪结果？':b.unconfirmed?'还有 '+b.unconfirmed+' 项交付回报待核实。你会通过什么证据确认旅客已收到？':miss>=0?rubric[miss][2]:'换一个航班场景，说说你会怎样分工、怎样知道工作真的完成了。'
  go('report','report',`<section class="card stack">${verdict(b)}<span class="eyebrow">我的工作负荷管理记录</span><h2>这次练习了 ${recorded} 种行为</h2><div class="note"><b>带回客舱</b><p>${msg}</p></div>
  <div class="note teal">成功交接 ${b.log[3].length} 次　纠正复述 ${b.correct} 次<br>委派后已送达 ${b.delegated} 项　误确认 ${b.failed} 次</div><p class="small">展开查看第二轮的具体操作和学习要点。「未观察」表示本局没有出现相应机会。</p>
  ${rubric.map(([title,idea,tip],i)=>{
