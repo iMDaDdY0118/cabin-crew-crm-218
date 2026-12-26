@@ -204,7 +204,7 @@ function toast(txt,ms=1650){clearTimeout(flashTimer);$('flash').innerHTML=txt;fl
 function hide(){modal.innerHTML='';layer='';last=performance.now();app.inert=false}
 function show(type,body){layer=type;modal.innerHTML='<section class="card stack" role="dialog" aria-modal="true">'+body+homeKey()+'</section>';app.inert=true;modal.querySelector('button')?.focus({preventScroll:true})}
 function go(page,cls,body){cancelAnimationFrame(frame);hide();toast('');document.body.className='';app.className=cls;db.page=page;app.innerHTML=topbar()+body+(storeOK?'':'<p class="note">浏览器不支持存档，请保持本页打开。</p>');window.scrollTo(0,0);db.page=page;save()}
-const scoreAPI='https://flight-218-scoreboard.im-daddy.chatgpt.site/scores?round=3'
+const scoreAPI='https://env-00jy77u1dkof.dev-hz.cloudbasefunction.cn/crm-scores?round=3'
 const validLabel=v=>typeof v==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(v)&&!/[0-9]{7}/.test(v)
 const safeLabel=v=>validLabel(v)?v:''
 function challengeLinks(){return '<div class="challengeLinks">'+btn('第三轮 · 全舱挑战','brief(3)','race')+btn('总榜单','scores()','ranking')+'</div>'+pendingButton()}
@@ -281,9 +281,7 @@ async function scores(push=false,c=db.c){
   box.innerHTML=rows.length?'<table><thead><tr><th>名次</th><th>昵称</th><th>班级</th><th>得分</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="note">还没有推送的成绩。</p>'
  }catch(e){
   state.textContent=push?'暂未确认推送成功':'暂时无法读取榜单'
-  const link=new URL('/',scoreAPI)
-  if(push)link.hash=encodeURIComponent(JSON.stringify({nick:c.nick,group:c.group,score:c.done,run:c.run}))
-  box.innerHTML='<p class="note">'+(/^HTTP [0-9]{3}$|^连接超时$/.test(e.message)?e.message:'榜单连接失败')+'。'+(push?(storeOK?'成绩已保存在本机。换网络后，用同一浏览器打开首页「本机待确认成绩」补传。请勿清除浏览器数据。':'本机存储不可用，请保留此页并重试。'):'请检查网络。')+'可打开独立榜单页'+(push?'确认推送':'查看成绩')+'。</p><a class="standalone" target="_blank" rel="noopener noreferrer" href="'+link.href+'">打开独立榜单</a>'+(push?btn('重新推送','scores(true,retryScore)','cta'):'')
+  box.innerHTML='<p class="note">'+(/^HTTP [0-9]{3}$|^连接超时$/.test(e.message)?e.message:'榜单连接失败')+'。'+(push?(storeOK?'成绩已保存在本机。换网络后，用同一浏览器打开首页「本机待确认成绩」补传。请勿清除浏览器数据。':'本机存储不可用，请保留此页并重试。'):'请检查网络。')+'请切换 Wi-Fi 或移动网络后重试。</p>'+(push?btn('重新推送','scores(true,retryScore)','cta'):'')
  }finally{if(seq===requestNo&&$('refresh'))$('refresh').disabled=false}
 }
 function home(){go('home','intro',`
