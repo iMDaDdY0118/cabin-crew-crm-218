@@ -52,6 +52,8 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 .game button.lesson{outline:3px solid #ffac19;outline-offset:0;box-shadow:0 0 10px #ffb600b0}
 .dialogue .readseat:disabled{opacity:1;background:transparent;color:#124d4d;border-color:transparent;padding-inline:4px;cursor:default}
 .dialogue .readseat:enabled{background:#ffdf78;border-color:#dd9b11;color:#583608}
+.challengeLinks,.entries{display:grid;grid-template-columns:1.55fr 1fr;gap:8px}.race{background:#173f6a;color:white}.ranking{background:#e1eef8;color:#174579}.entries{grid-template-columns:1fr 1fr}.entries label{min-width:0;font-weight:700}.entries input{width:100%;min-width:0;text-align:left;font-size:16px;letter-spacing:0;padding:10px;border:1px solid #8eafc7;border-radius:10px;margin-top:6px}#entryError{color:#af2533;font-size:14px}#entryError:empty{display:none}#ranking{max-height:55dvh;overflow:auto}#ranking table{width:100%;font-size:14px;text-align:center;border-collapse:collapse;table-layout:fixed}#ranking th{position:sticky;top:0;background:#123b65;color:white;padding:10px 0}#ranking td{padding:12px 2px;border-bottom:1px solid #c4dded;overflow-wrap:anywhere}#ranking th:first-child,#ranking th:last-child{width:17%}#ranking .myRow{background:#c5f5e8;font-weight:800}#ranking td:last-child{font-weight:800;color:#006653}.verdict div{overflow-wrap:anywhere;min-width:0}.verdict div:last-child{max-width:56%}
+.standalone{display:block;padding:14px;color:#12665e;font-weight:bold;text-align:center}
 </style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
@@ -167,7 +169,7 @@ const paths={plane:'M2 13L10 10L10 4Q12 -1 14 4L14 10L22 13V16L14 14L14 19L17 21
 function ico(k,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(k==='plane'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 function art(svg,n=36){return '<i class="art" style="width:'+n+'px;height:'+n+'px">'+svg+'</i>'}
 function btn(label,fn,cls='cta'){return '<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>'}
-const duration=90,target=24,warmEnd=20,rearStart=58,rearLimit=64
+const duration=90,target=25,warmEnd=20,rearStart=58,rearLimit=64
 const key='wl-flight-90-tray',code='0826'
 let db={page:'home',sound:true},g,storeOK=true,ac,flashTimer,layer='',pick=0,last=0,stamp=0,paintKey='',frame=0
 try{let x=JSON.parse(localStorage.getItem(key));if(x?.page)db=x;localStorage.setItem(key,JSON.stringify(db))}catch{storeOK=false}
@@ -183,34 +185,93 @@ function toast(txt,ms=1650){clearTimeout(flashTimer);$('flash').innerHTML=txt;fl
 function hide(){modal.innerHTML='';layer='';last=performance.now();app.inert=false}
 function show(type,body){layer=type;modal.innerHTML='<section class="card stack" role="dialog" aria-modal="true">'+body+'</section>';app.inert=true;modal.querySelector('button')?.focus({preventScroll:true})}
 function go(page,cls,body){cancelAnimationFrame(frame);hide();toast('');document.body.className='';app.className=cls;app.innerHTML=topbar()+body+(storeOK?'':'<p class="note">浏览器不支持存档，请保持本页打开。</p>');window.scrollTo(0,0);db.page=page;save()}
+const scoreAPI='https://flight-218-scoreboard.im-daddy.chatgpt.site/scores?round=3'
+const validLabel=v=>typeof v==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(v)&&!/[0-9]{7}/.test(v)
+const safeLabel=v=>validLabel(v)?v:''
+function challengeLinks(){return '<div class="challengeLinks">'+btn('第三轮 · 全舱挑战','brief(3)','race')+btn('总榜单','scores()','ranking')+'</div>'}
+function challengeForm(){
+ return '<div class="note teal"><b>90 秒 · 计时结束才结算</b><p>先用托盘把水送到 4A、果汁送到 4J。第 20 秒起，前、中、后舱同时忙碌。你负责 4–6 排，可委派和接手任务。</p></div>'+
+ '<div class="entries"><label>昵称<input id="nick" maxlength="12" placeholder="如 小飞" autocomplete="off" value="'+safeLabel(db.entry?.nick)+'"></label><label>班级代号<input id="group" maxlength="12" placeholder="如 A03" autocomplete="off" value="'+safeLabel(db.entry?.group)+'"></label></div>'+
+ '<small>可以留空试玩。请勿填写真实姓名、工号或联系方式。</small><div role="alert" id="entryError"></div>'
+}
+function startChallenge(){
+ const nick=$('nick').value.trim(),group=$('group').value.trim()
+ if((nick||group)&&(!validLabel(nick)||!validLabel(group))){$('entryError').textContent='请同时填写昵称和班级代号，或同时留空。各限 12 个字，可用文字、数字、短横线和下划线，不能含连续 7 位数字。';return}
+ db.entry={nick,group}
+ launch(3)
+}
+function challengeResult(){
+ const c=db.c
+ if(!c)return home()
+ go('challenge','',`<section class="card stack"><div class="between"><span class="eyebrow">第三轮　/　全舱挑战</span><span class="tag">90 秒结束</span></div>
+ <div class="verdict"><div><small>团队完成</small><h2>${c.done} 项</h2></div><div><b>${safeLabel(c.nick)||'游客'}</b><small>${safeLabel(c.group)||'本机练习'}</small></div></div>
+ <div class="numbers">${stat('小林',c.lin)+stat('我',c.me)+stat('小夏',c.xia)}</div>
+ ${bar(c,'全舱需求','')}
+ <div class="note teal">本轮练习了 ${c.log.filter(l=>l.length).length} 种行为，成功委派 ${c.delegated} 项，主动帮助 ${c.log[2].length} 次。</div>
+ ${c.nick?'<p class="small">推送后，昵称、班级代号与团队完成数将出现在公开总榜。每局仅记一次。</p>'+btn(c.sent?'已推送 · 查看总榜':'推送成绩',c.sent?'scores()':'scores(true)','cta'):'<p class="small">本次为游客试玩。下次开局前填写昵称与班级代号即可参与排名。</p>'}
+ <details><summary>查看八项行为记录</summary>${rubric.map(([name],i)=>'<p><b>'+name+'</b>　'+c.log[i].length+' 次</p>').join('')}</details>
+ ${btn('查看总榜单','scores()','sea')}${btn('再次挑战','brief(3)','direct')}${btn('返回首页','home()','')}</section>`)
+}
+let requestNo=0
+async function scores(push=false){
+ const c=db.c,seq=++requestNo
+ if(push&&(!c?.nick||!c.group||!c.run||c.sent))return
+ show('scores',panelTitle('第三轮 · 总榜单')+'<div class="between"><small id="scoreState" role="status">'+(push?'正在推送…':'正在读取…')+'</small><button id="refresh" onclick="scores()">刷新</button></div><div id="ranking"></div>'+btn('返回','hide()','sea'))
+ const state=$('scoreState'),box=$('ranking')
+ $('refresh').disabled=true
+ try{
+  const opts=push?{method:'POST',body:JSON.stringify({nick:c.nick,group:c.group,score:c.done,run:c.run})}:{}
+  const res=await fetch(scoreAPI,{...opts,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+  if(!res.ok)throw Error()
+  const {rows,round}=await res.json()
+  if(!Array.isArray(rows)||round!==3)throw Error()
+  const mine=rows.find(x=>x.run===c?.run)
+  if(push&&!mine)throw Error()
+  if(mine){c.sent=true;save();if(db.page==='challenge'&&db.c===c){let b=app.querySelector('.cta');if(b){b.textContent='已推送 · 查看总榜';b.onclick=()=>scores()}}}
+  if(seq!==requestNo||!box.isConnected)return
+  let rank=0,myRank=0
+  const html=rows.map((x,i)=>{
+   if(!i||rows[i-1].score!==x.score)rank=i+1
+   if(x===mine)myRank=rank
+   return '<tr'+(x===mine?' class="myRow"':'')+'><td>'+rank+'</td><td>'+safeLabel(x.nick)+'</td><td>'+safeLabel(x.cohort)+'</td><td>'+Number(x.score)+'</td></tr>'
+  }).join('')
+  state.textContent=(push?'已推送 · ':'')+(myRank?'本局第 '+myRank+' 名 · ':'')+'共 '+rows.length+' 条成绩'
+  box.innerHTML=rows.length?'<table><thead><tr><th>名次</th><th>昵称</th><th>班级</th><th>完成</th></tr></thead><tbody>'+html+'</tbody></table>':'<p class="note">还没有推送的成绩。</p>'
+ }catch{
+  state.textContent=push?'暂未确认推送成功':'暂时无法读取榜单'
+  const link=new URL('/',scoreAPI)
+  if(push)link.hash=encodeURIComponent(JSON.stringify({nick:c.nick,group:c.group,score:c.done,run:c.run}))
+  box.innerHTML='<p class="note">网络连接或浏览器验证未完成。可打开独立榜单页'+(push?'确认推送':'查看成绩')+'。</p><a class="standalone" target="_blank" rel="noopener noreferrer" href="'+link.href+'">打开独立榜单</a>'+(push?btn('重新推送','scores(true)','cta'):'')
+ }finally{if(seq===requestNo&&$('refresh'))$('refresh').disabled=false}
+}
 function home(){go('home','intro',`
  <section class="headpic"><span class="heroLabel">客舱乘务员 · 工作负荷管理</span><h1>忙碌<em>航班</em></h1><div class="poster">${heroArt()}</div></section>
  <section class="card stub"><div class="stubtop stack">
  <div class="between"><span class="eyebrow">BOARDING PASS</span><b class="tag">航班 218</b></div>
  <div class="route"><strong>单人挑战</strong><span></span>${ico('plane',22)}<span></span><strong class="grey">团队协作</strong></div>
- <div class="facts"><span><b>2</b>轮体验</span><i></i><span>每轮 <b>${duration}</b>秒</span><i></i><span>目标 <b>${target}</b> 项</span></div></div>
- <div class="stubbase stack"><div class="small center">独立热身 → 中舱高峰 → 后舱高峰<br>达标后继续挑战，直到时间结束。</div>${btn('第一轮 · 查看玩法 '+ico('right'),'brief(1)')}${btn('直接练习第二轮 · 团队协作','retryTeam()','direct')}</div></section>
- <div class="footnote">无需登录 · 仅本机记录 · 虚构情景，供课堂讨论</div>`)}
+ <div class="facts"><span><b>3</b>轮体验</span><i></i><span>每轮 <b>${duration}</b>秒</span><i></i><span>达标 <b>${target}</b> 项</span></div></div>
+ <div class="stubbase stack"><div class="small center">前两轮课堂练习 · 第三轮限时挑战</div>${btn('第一轮 · 查看玩法 '+ico('right'),'brief(1)')}${btn('直接练习第二轮 · 团队协作','retryTeam()','direct')}${challengeLinks()}</div></section>
+ <div class="footnote">前两轮仅本机记录 · 第三轮可自愿推送成绩</div>`)}
 const rule=(icon,title,desc)=>'<div class="rule">'+icon+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>'
-function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="card stack">
- <div class="between"><span class="eyebrow">ROUND 0${r}　/　02</span><span class="tag">${ico('clock',15)} 1 分 30 秒</span></div>
- <h2>${team?'你只负责 4–6 排':'先试试独自服务'}</h2>
- ${team?
+function brief(r){let team=r>1;go('ready'+r,'',`<section class="card stack">
+ <div class="between"><span class="eyebrow">ROUND 0${r}　/　03</span><span class="tag">${ico('clock',15)} 1 分 30 秒</span></div>
+ <h2>${r===3?'全舱高峰挑战':team?'你只负责 4–6 排':'先试试独自服务'}</h2>
+ ${r===3?challengeForm():team?
  rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。中舱积压或你支援后舱时，空闲的小林会分担新单。你的托盘最多装 3 件。')+
  rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。选「不是」后，点复述的座位号更正，再点「是」确认。')+
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
  rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品，走到对应厨房后换取。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等待满 10 秒的旅客都会生气，座位变红。遇到内话中断，留意自己刚才做到哪里。')}
- <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
- ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
+ <p class="small">${r===3?'第三轮按团队完成总量排名，同班可重复挑战，同分并列。只有点「推送成绩」后，昵称、班级代号和成绩才会公开给所有持链接者。':team?'第二轮达标 25 项后停止新增需求。热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
+ ${btn('开始第'+'一二三'[r-1]+'轮 '+ico('right'),r===3?'startChallenge()':'launch('+r+')')}${r===3?btn('返回首页','home()',''):btn('直接进入第三轮','brief(3)','direct')}</section><p class="footnote">切出页面自动暂停</p>`)}
 function unlock(){if($('pass').value.trim()===code){sound(740);brief(2)}else{$('err').textContent='口令不正确，请听教员公布的 4 位数字。';$('pass').select()}}
-function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>你已经很努力了</h2>
+function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div class="between"><span class="eyebrow">ROUND 01　/　单人挑战</span><span class="tag">本轮结束</span></div><h2>${grade(a.done)}</h2>
  <div class="kpi">${a.done}<small> / ${a.total} 项已完成</small></div><div class="line"><i class="before" style="width:${a.done/a.total*100}%"></i></div>
  <div class="numbers">${stat('待处理',a.total-a.done)+stat('有效取送趟数',a.trips)+stat('优先处理',a.log[0].length)}</div>
  <div class="note"><b>先放下手机，一起讨论</b><p>什么时候开始忙不过来？如果可以请同事帮忙，你会交出哪件事？</p></div>
  <div class="row">${ico('lock')}<b>第二轮 · 等待课堂口令</b></div>
- <form class="row" onsubmit="event.preventDefault();unlock()"><input id="pass" aria-label="课堂口令" placeholder="4 位数字" inputmode="numeric" maxlength="4" autocomplete="off"><button class="sea code">解锁协作</button></form><div id="err" class="small" role="alert"></div></section><p class="footnote">第一轮已结束 · 保留此页，稍后再继续</p>`)}
+ <form class="row" onsubmit="event.preventDefault();unlock()"><input id="pass" aria-label="课堂口令" placeholder="4 位数字" inputmode="numeric" maxlength="4" autocomplete="off"><button class="sea code">解锁协作</button></form><div id="err" class="small" role="alert"></div>${challengeLinks()}</section><p class="footnote">第一轮已结束 · 保留此页，稍后再继续</p>`)}
 function stat(label,val){return '<div><b>'+val+'</b><small>'+label+'</small></div>'}
 
 // [释放秒数, 座位, 物品]。两轮任务相同，团队轮可推迟后舱高峰。
@@ -242,12 +303,22 @@ const readyHelp=()=>team()&&g.t>=warmEnd&&!assigned()&&outgoing().length>0
 function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并送达等待较久的 '+j.seat);j.by=j.who;g.verified++;j.when=g.t;if(privateJob(j))return;sound(720);note(members[j.who]+'送达 '+j.seat+' · 旅客已确认',1.3)}
 
 const stages=['排','时','帮','分','求','查','验','复']
-const team=()=>g.r===2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
+const team=()=>g.r>=2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
+function challengeJobs(){
+ const list=[[0,'4A',0],[0,'4J',1]]
+ for(const [seats,times] of [
+ ['1A 2C 3L 1J 2L 3C 1C 2A 3J 1L 2J 3A',[20,20,20,24,29,35,42,49,56,64,72,81]],
+ ['5L 6C 5C 6J 4C 5J 6L 4L 5A 6A',[20,20,20,24,29,36,45,55,68,80]],
+ ['9C 7A 8J 7L 9L 8A 7J 9A 8C 7C 8L 9J',[20,20,20,23,28,34,41,48,55,63,71,80]]]){
+  seats.split(' ').forEach((seat,i)=>list.push([times[i],seat,(i+Number(seat[0]))%3]))
+ }
+ return list
+}
 function make(r){
- const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:at):(seat==='4J'?10:at),seat,k,s:'open',who:0}))
+ const jobs=(r===3?challengeJobs():script).map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:seat==='6A'?85:at):(r===1&&seat==='4J'?10:at),seat,k,s:'open',who:0}))
  return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
-function launch(r){g=db.live=make(r);db.page='play';sound();mount(false)}
+function launch(r){g=db.live=make(r);if(r===3)g.entry={...db.entry,run:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')};db.page='play';sound();mount(false)}
 function retryTeam(){db.b=null;brief(2)}
 function note(s,d=2.3){g.notice=s;g.ends=g.t+d}
 function mark(k,desc){g.chance[k]=true;g.log[k].push(Math.floor(g.t)+' 秒 · '+desc);}
@@ -425,6 +496,10 @@ function resumeCall(){
  g.phone=false;hide();paint();save()
 }
 function paceTeam(){
+ if(g.r===3){
+  if(!g.forecast&&g.t>=warmEnd){g.forecast=true;g.waveAt=g.t;sound(670,.3);toast('全舱高峰 · 前中后舱同时忙碌',2200)}
+  return
+ }
  // Give the centre up to six extra seconds to clear the first wave.
  if(g.t>=rearStart&&!g.forecast&&(g.t>=rearLimit||(!alerts().length&&openJobs().length<=1))){
   g.forecast=true;g.waveAt=g.t
@@ -439,10 +514,10 @@ function tick(dt){
  for(let j of g.jobs){
   if(j.at>g.t||j.announced)continue
   // Let an idle front crew member cover new requests only. Never move an existing order.
-  if(team()&&zone(j)===1&&activeJobs(1).length&&g.t<duration-6){j.at=g.t+.25;continue}
+  if(g.r===2&&zone(j)===1&&activeJobs(1).length&&g.t<duration-6){j.at=g.t+.25;continue}
   j.announced=true
   if(team()&&zone(j)){j.s='queue';j.who=zone(j);j.order=g.t}
-  if(team()&&!zone(j)&&j.at>=36&&!activeJobs(1).length){
+  if(g.r===2&&!zone(j)&&j.at>=36&&!activeJobs(1).length){
    let backlog=openJobs().filter(x=>x!==j&&!x.taken).length
    if(j.at<rearStart?backlog>=2:backlog||supportTask()||backJobs().length||alerts().length||my().busy){
     j.who=1;j.s='queue';j.order=g.t;j.cover=true
@@ -467,7 +542,12 @@ function tick(dt){
   if(backJobs().length)g.chance[2]=true
  }
  selfTick(dt);updateMoods()
- if(g.t>=duration)finish()
+ if(g.r===2&&!g.met&&g.jobs.filter(j=>j.s==='done').length>=target){
+  g.met=true
+  for(let j of g.jobs)if(!j.announced)j.at=duration+1
+  toast('已达标！不再新增需求，完成剩余任务即可。',2800)
+ }
+ if(g.t>=duration||(g.met&&!g.jobs.some(pending)&&!g.missTrip))finish()
 }
 
 
@@ -491,10 +571,10 @@ function mount(resume){
 }
 function paint(){
  let sec=Math.ceil(duration-g.t),done=g.jobs.filter(j=>j.s==='done').length,alert=alerts(),next=sorted(),a=my().busy
- let phase=g.t<warmEnd?(team()?'① 托盘':'① 热身'):(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
+ let phase=g.t<warmEnd?(team()?'① 托盘':'① 热身'):g.r===3?'全舱高峰':(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
  if($('phase').textContent!==phase)$('phase').textContent=phase
  $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('time').className='clock'+(sec<11?' urgent':'');$('timerbar').style.width=(100-g.t/duration*100)+'%'
- let count=(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
+ let count=g.met?'达标 <b>'+done+'</b>项':(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
  let txt=a?.type==='hand'?g.jobs[a.id].seat+' 交付中 '+Math.max(.1,a.left).toFixed(1)+' 秒 · 可预选物品'+(g.queue.length?'（排队 '+g.queue.length+'）':''):g.t<g.ends?g.notice:g.t<5?(team()?'点物品，再点标着「我」的座位':'先点上方的水，再点 4A'):next.length?(team()?'个人待办 '+next.length+' 项 · 找标着「我」的座位':'待办 '+next.length+' 项 · 点物品再点座位'):'继续观察新的旅客需求'
  let click=null
 
@@ -582,7 +662,7 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play'||g.phone)return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品，走到对应厨房后换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。'+(team()?'热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。':'热身后等待满 10 秒的旅客都会生气。一次取一件，点其他物品，走到对应厨房后换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()')+(g.r!==3?btn('结束本轮，进入第三轮','brief(3)','direct'):''))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
@@ -707,28 +787,28 @@ const rubric=[
 function finish(){
  let j=g.jobs,b={total:j.filter(released).length,done:j.filter(x=>x.s==='done').length,trips:g.trips,calls:g.calls,me:j.filter(x=>x.s==='done'&&!x.who).length,pending:alerts().length,log:g.log,chance:g.chance,verified:g.verified,resend:j.some(x=>x.retry&&x.s!=='done'),lin:j.filter(x=>x.s==='done'&&x.who===1).length,xia:j.filter(x=>x.s==='done'&&x.who===2).length,delegated:j.filter(x=>x.passed&&x.s==='done').length,failed:g.fails,correct:g.checked,unconfirmed:j.filter(x=>x.s==='report').length}
  db.live=null;sound(980,.4)
- if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
+ if(g.r===3){db.c={...b,...g.entry};challengeResult()}else if(team()){db.b=b;compare()}else{db.a=b;waitRoom()}
 }
-const grade=n=>n>target?'你太棒了':n===target?'不错哟':n>=target/2?'再接再厉':'需努力'
+const grade=n=>n>=target?'你太棒了':n>=15?'不错':'再接再厉'
 function verdict(b){return '<div class="verdict"><div><small>总评价</small><h2>'+grade(b.done)+'</h2></div><div><b>'+b.done+' 项</b><small>团队完成　目标 '+target+' 项</small></div></div>'}
 const percent=a=>Math.round(a.done/a.total*100)
 function bar(a,s,c){return '<div><div class="between"><b>'+s+'</b><b>'+a.done+' / '+a.total+'　'+percent(a)+'%</b></div><div class="line" style="margin-top:8px"><i class="'+c+'" style="width:'+percent(a)+'%"></i></div></div>'}
 function compare(){
  let a=db.a,b=db.b
- if(!a)return go('compare','',`<section class="card stack">${verdict(b)}<span class="eyebrow">第二轮单独练习　/　航后复盘</span><h2>团队完成 ${b.done} 项</h2>${bar(b,'全舱需求','')}<div class="numbers">${stat('小林',b.lin)+stat('我',b.me)+stat('小夏',b.xia)}</div><p>还有 ${b.total-b.done} 项未完成。回想一下，你什么时候寻求了支援？什么时候接手了同事的工作？</p>${btn('看我的八项行为','report()')}${btn('重玩第二轮','retryTeam()','sea')}${btn('从第一轮开始','resetDialog()','')}</section>`)
+ if(!a)return go('compare','',`<section class="card stack">${verdict(b)}<span class="eyebrow">第二轮单独练习　/　航后复盘</span><h2>团队完成 ${b.done} 项</h2>${bar(b,'全舱需求','')}<div class="numbers">${stat('小林',b.lin)+stat('我',b.me)+stat('小夏',b.xia)}</div><p>还有 ${b.total-b.done} 项未完成。回想一下，你什么时候寻求了支援？什么时候接手了同事的工作？</p>${btn('看我的八项行为','report()')}${btn('重玩第二轮','retryTeam()','sea')}${challengeLinks()}${btn('从第一轮开始','resetDialog()','')}</section>`)
  let d=b.done-a.done
  go('compare','',`<section class="card stack">${verdict(b)}<div class="between"><span class="eyebrow">FLIGHT 218　/　航后复盘</span><span class="tag">两轮已完成</span></div>
  <h2>${!d?'两轮完成数相同':'团队轮'+(d>0?'多':'少')+'完成了 '+Math.abs(d)+' 项'}</h2>
  ${bar(a,'第一轮 · 单人','before')+bar(b,'第二轮 · 团队','')}
- <section class="scoregrid"><b>同一批需求</b><b>单人</b><b>团队</b>
+ <section class="scoregrid"><b>完成明细</b><b>单人</b><b>团队</b>
  <span>待处理</span><span>${a.total-a.done}</span><span>${b.total-b.done}</span>
  <span>个人完成</span><span>${a.me}</span><span>${b.me}</span>
  <span>小林完成</span><span>—</span><span>${b.lin}</span><span>小夏完成</span><span>—</span><span>${b.xia}</span><b>客舱完成总量</b><b>${a.done}</b><b>${b.done}</b>
  <span>个人有效取送趟数</span><span>${a.trips}</span><span>${b.trips}</span>
  <span>工作中断</span><span>${a.calls}</span><span>${b.calls}</span></section>
  <div class="note teal"><b>为什么一个人做不完？</b><p>全舱 ${script.length} 项需求，仅交付就需 ${script.length*3.5} 秒，已经超过本轮 ${duration} 秒。可以把哪些工作交给同事？</p></div>
- <p class="small">两轮时间和需求总数相同。第一轮一次取一件，第二轮可用托盘合并取送并自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项回报和旅客反馈不符，未计入完成。':''}</p>
- ${btn('看我的八项行为 '+ico('right'),'report()')}${btn('重玩第二轮','retryTeam()','sea')}</section>`)
+ <p class="small">第二轮满 25 项后停止新增需求。第一轮一次取一件，第二轮可用托盘合并取送并自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项回报和旅客反馈不符，未计入完成。':''}</p>
+ ${btn('看我的八项行为 '+ico('right'),'report()')}${btn('重玩第二轮','retryTeam()','sea')}${challengeLinks()}</section>`)
 }
 function report(){
  let b=db.b,recorded=b.log.filter(l=>l.length).length,miss=b.chance.findIndex((c,i)=>c&&!b.log[i].length)
@@ -740,7 +820,7 @@ function report(){
  return '<details><summary><i class="num" style="font-style:normal">'+stages[i]+'</i><span style="font-size:14px">'+title+'</span><span class="tag '+(logs.length?'':b.chance[i]?'bad':'muted')+'">'+state+'</span></summary><p>'+idea+'</p><p class="dim">'+(logs.length?logs.join('<br>'):tip)+'</p></details>'}).join('')}
  <div class="note teal center"><b>排、时、帮、分、求、查、验、复</b><p>放下手机。你愿意分享哪一次分工或纠错？</p></div>
  <p class="small">本记录只描述游戏内操作，供课堂讨论，不用于正式胜任力考核。实际工作请遵循所在单位程序。</p>
- ${btn('重玩第二轮','retryTeam()','sea')}<div class="pair">${btn(db.a?'成绩对比':'团队成绩','compare()','')+btn('新一堂课','resetDialog()','')}</div></section>`)
+ ${btn('重玩第二轮','retryTeam()','sea')}${challengeLinks()}<div class="pair">${btn(db.a?'成绩对比':'团队成绩','compare()','')+btn('新一堂课','resetDialog()','')}</div></section>`)
 }
 function resetDialog(){show('reset',panelTitle('开始新课堂？')+'<p>确认后将清空本机这次课程的两轮记录。</p>'+btn('保留成绩','hide()')+btn('清空并重新入场','resetClass()',''))}
 function resetClass(){db={page:'home',sound:db.sound};g=null;home()}
@@ -748,6 +828,8 @@ function boot(){
  if(db.page==='wait'&&!db.a)return resetClass()
  switch(db.page){
  case 'ready1':brief(1);break
+ case 'ready3':brief(3);break
+ case 'challenge':challengeResult();break
  case 'ready2':brief(2);break
  case 'play':mount(true);break
  case 'wait':waitRoom();break
@@ -757,5 +839,6 @@ function boot(){
  }
 }
 boot()
+if(location.hash==='#scores'&&db.page!=='play')scores()
 
 </script></body></html>
