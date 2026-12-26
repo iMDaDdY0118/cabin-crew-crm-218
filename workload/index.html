@@ -187,7 +187,7 @@ function home(){go('home','intro',`
  <div class="between"><span class="eyebrow">BOARDING PASS</span><b class="tag">航班 218</b></div>
  <div class="route"><strong>单人挑战</strong><span></span>${ico('plane',22)}<span></span><strong class="grey">团队协作</strong></div>
  <div class="facts"><span><b>2</b>轮体验</span><i></i><span>每轮 <b>${duration}</b>秒</span><i></i><span>目标 <b>${target}</b> 项</span></div></div>
- <div class="stubbase stack"><div class="small center">托盘双送 → 中舱高峰 → 后舱高峰<br>达标后继续挑战，直到时间结束。</div>${btn('第一轮 · 查看玩法 '+ico('right'),'brief(1)')}${btn('直接练习第二轮 · 团队协作','retryTeam()','direct')}</div></section>
+ <div class="stubbase stack"><div class="small center">独立热身 → 中舱高峰 → 后舱高峰<br>达标后继续挑战，直到时间结束。</div>${btn('第一轮 · 查看玩法 '+ico('right'),'brief(1)')}${btn('直接练习第二轮 · 团队协作','retryTeam()','direct')}</div></section>
  <div class="footnote">无需登录 · 仅本机记录 · 虚构情景，供课堂讨论</div>`)}
 const rule=(icon,title,desc)=>'<div class="rule">'+icon+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>'
 function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="card stack">
@@ -197,8 +197,8 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(avatar(0),44),'你负责 4–6 排','小林负责 1–3 排，小夏负责 7–9 排。中舱积压或你支援后舱时，空闲的小林会分担新单。你的托盘最多装 3 件。')+
  rule(art(avatar(1),44),'忙不过来 · 寻求帮助','选择待办，判断同事复述是否正确。选「不是」后，点复述的座位号更正。')+
  rule(art(avatar(2),44),'有余力 · 主动帮助','前后舱需求由各区组员掌握。小夏求助后，接手一项任务，按交接的座位和物品亲自送达。'):
- rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。托盘能装两件。')+
- rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」和「果汁」，再点 4A 和 4J。一趟送两件，每件交付需 3.5 秒。')+
+ rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能拿一件，点其他物品可换取。')+
+ rule(art(avatar(3),44),'点亮起的座位，自动交付','先点「水」，再点 4A。下一单出现后，取果汁送给 4J。每件交付需 3.5 秒。')+
  rule(art(gift(2),44),'照顾新需求','热身后，等得最久的旅客会生气，最多同时显示两位。遇到内话中断，留意自己刚才做到哪里。')}
  <p class="small">${team?'热身先点水和果汁，再点 4A 和 4J，一趟送两件。「优先安排」按等待时长自动提示。交接和核实时暂停计时。热身后送往旅客途中可能接到内话，关闭后可重新选座。':'前 20 秒只有两单。随后中舱、后舱依次变忙。请等教员发令后开始。'}</p>
  ${btn('开始第'+(team?'二':'一')+'轮 '+ico('right'),'launch('+r+')')}</section><p class="footnote">请在同一个浏览器完成两轮 · 切出页面自动暂停</p>`)}
@@ -242,8 +242,8 @@ function received(j){j.s='done';if(j.fastTrack)priorityCredit(j,'优先委派并
 const stages=['排','时','帮','分','求','查','验','复']
 const team=()=>g.r===2, released=j=>j.at<=g.t, pending=j=>released(j)&&j.s!=='done', taskName=j=>j.seat+' '+caps[j.k], openJobs=()=>g.jobs.filter(j=>j.s==='open'&&released(j)), my=()=>g.people[0], stockY=k=>k===2?1:0, dest=j=>(parseInt(j.seat)-.5)/9
 function make(r){
- const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:at):at,seat,k,s:'open',who:0}))
- return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?2:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
+ const jobs=script.map(([at,seat,k],id)=>({id,at:r===2?(seat in rearWave?rearLimit+rearWave[seat]:at):(seat==='4J'?10:at),seat,k,s:'open',who:0}))
+ return {r,t:0,jobs,people:[.46,.22,.76].map(y=>({y,busy:null})),tray:[],queue:[],limit:r===1?1:3,trips:0,calls:0,loaded:0,seen:0,focus:null,notice:'',ends:0,phone:false,log:stages.map(()=>[]),chance:stages.map(()=>false),fails:0,checked:0,verified:0}
 }
 function launch(r){g=db.live=make(r);db.page='play';sound();mount(false)}
 function retryTeam(){db.b=null;brief(2)}
@@ -272,7 +272,12 @@ function trayLesson(){
 function stock(k){
 
  pick=0
- if(g.t<warmEnd){
+ if(!team()){
+  if(my().busy?.type==='walk'||g.queue.some(x=>x.type==='walk')){note('正在送达，交付时可预选下一件');return}
+  if(packed(k)){note('已选'+caps[k]+'，点对应座位交付');return}
+  if(my().busy?.type==='shop')my().busy=null
+  g.queue=[];g.tray=[]
+ }else if(g.t<warmEnd){
   let j=g.jobs.find(x=>x.k===k&&pending(x))
   if(!j||j.s!=='open'||packed(k)){g.lessonRetry=true;return}
  }
@@ -285,7 +290,7 @@ function discard(i){if(g.t<warmEnd&&g.tray[i]!=null){g.lessonRetry=true;return}i
 function touchSeat(id){
  let j=g.jobs[id];if(privateJob(j)){if(zone(j)===2&&supportTask())toast('座位不符，尚未送达');else toast('该区域由'+members[zone(j)]+'负责');return}if(!pending(j)){note(j.s==='done'?(j.who?members[j.who]+' 已送达 · 旅客确认收到':'这位旅客已收到物品'):'请选择亮起的需求气泡');return}
  if(g.phone)return
- if(g.t<warmEnd&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))){g.lessonRetry=true;return}
+ if(team()&&g.t<warmEnd&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))){g.lessonRetry=true;return}
 
  if(j.s==='report')return inspect(id)
 
@@ -449,25 +454,25 @@ function tick(dt){
 
 function supply(k){return '<button id="s'+k+'" class="supply" onclick="stock('+k+')">'+art(gift(k),30)+caps[k]+'</button>'}
 function mount(resume){
- g=db.live;if(g.stopped||g.t<g.callEnd){g.phone=true;delete g.stopped;delete g.callEnd}pick=0;hide();toast('');paintKey='';document.body.className=team()?'play zones':'play';app.className='game'
+ g=db.live;if(!team()&&g.limit>1){g.limit=1;g.tray=g.tray.slice(0,1);g.queue=[]}if(g.stopped||g.t<g.callEnd){g.phone=true;delete g.stopped;delete g.callEnd}pick=0;hide();toast('');paintKey='';document.body.className=team()?'play zones':'play';app.className='game'
  app.innerHTML=`<header class="masthead"><div class="row">${vol()}<span id="phase"></span></div><span class="clock" id="time">01:30</span><div class="row"><span class="counts" id="counts"></span><button class="tiny" aria-label="暂停" onclick="pauseGame()">${ico('pause')}</button></div></header>
  <div class="track"><i id="timerbar"></i></div>
  <div class="plane">
  <div class="galley"><small>前舱</small>${supply(0)+supply(1)}</div>
  <div class="seats" id="map">${drawRows()}
  ${rep(team()?3:1,i=>'<div class="runner l'+i+'" id="p'+i+'">'+avatar(i)+'<span class="bag"></span><i class="who">'+members[i]+'</i></div>')}</div>
- <div class="galley back"><small>后舱</small>${supply(2)}<div class="row"><small>托盘</small><div class="tray" id="tray"></div></div></div>
+ <div class="galley back"><small>后舱</small>${supply(2)}${team()?'<div class="row"><small>托盘</small><div class="tray" id="tray"></div></div>':''}</div>
  </div>
  <div class="lead"><div id="hint" class="hint"></div>
  ${team()?`<div class="priority" id="priority"></div><div class="pair">${[1,0,2].map(i=>'<div class="crew" id="u'+i+'"></div>').join('')}</div>
- <div class="actions"><button onclick="help()" id="ask">寻求帮助</button><button id="assist" onclick="assist()">主动帮助</button></div>`:`<div class="row" style="color:white;justify-content:center;font-size:13px;min-height:33px">点物品取用　→　点亮起的座位交付</div>`}
+ <div class="actions"><button onclick="help()" id="ask">寻求帮助</button><button id="assist" onclick="assist()">主动帮助</button></div>`:`<div class="row" style="color:white;justify-content:center;font-size:13px;min-height:33px">一次取一件　→　点亮起的座位交付</div>`}
  </div>`
 
  if(!g.phone)tick(0);paint();if(g.phone)showCall();else if(resume)pauseGame();last=performance.now();stamp=g.t;save();frame=requestAnimationFrame(loop)
 }
 function paint(){
  let sec=Math.ceil(duration-g.t),done=g.jobs.filter(j=>j.s==='done').length,alert=alerts(),next=sorted(),a=my().busy
- let phase=g.t<warmEnd?'① 托盘':(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
+ let phase=g.t<warmEnd?(team()?'① 托盘':'① 热身'):(team()?g.forecast:g.t>=rearStart)?'③ 后舱':'② 中舱'
  if($('phase').textContent!==phase)$('phase').textContent=phase
  $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('time').className='clock'+(sec<11?' urgent':'');$('timerbar').style.width=(100-g.t/duration*100)+'%'
  let count=(team()?'团队':'完成')+' <b>'+done+'</b>项';if($('counts').innerHTML!==count)$('counts').innerHTML=count
@@ -486,7 +491,7 @@ function paint(){
   $('ask').classList.toggle('guide',readyHelp()&&next.length>=2&&!aftRush&&!supportTask())
   $('assist').classList.toggle('guide',aftRush)
  }
- if(g.t<warmEnd){txt=trayLesson();click=null
+ if(team()&&g.t<warmEnd){txt=trayLesson();click=null
   if(g.lessonRetry){g.lessonRetry=false;$('hint').animate?.([{background:'#ffd27a'},{background:'#e2fff3'}],{duration:700})}
  }
  let h=$('hint');if(h.dataset.text!==txt){h.dataset.text=txt;h.innerHTML=ico(click?'right':'info',17)+txt;h.className='hint'+(click?' action':'');h.onclick=click;h.tabIndex=click?0:-1;h.onkeydown=e=>{if(click&&e.key==='Enter')click()}}
@@ -515,8 +520,8 @@ function paint(){
   }
  })
  let tk=g.tray.join('-')
- if($('tray').dataset.k!==tk){$('tray').dataset.k=tk;$('tray').innerHTML=rep(g.limit,i=>g.tray[i]==null?'<span>空</span>':'<span class="full" role="button" aria-label="移除'+caps[g.tray[i]]+'" onclick="discard('+i+')">'+gift(g.tray[i])+'</span>')}
- if(g.t<warmEnd||$('map').dataset.lesson==='on'){
+ if(team()&&$('tray').dataset.k!==tk){$('tray').dataset.k=tk;$('tray').innerHTML=rep(g.limit,i=>g.tray[i]==null?'<span>空</span>':'<span class="full" role="button" aria-label="移除'+caps[g.tray[i]]+'" onclick="discard('+i+')">'+gift(g.tray[i])+'</span>')}
+ if(team()&&(g.t<warmEnd||$('map').dataset.lesson==='on')){
   $('map').dataset.lesson=g.t<warmEnd?'on':'off'
   const loading=g.t<warmEnd&&g.jobs.slice(0,2).some(x=>x.s==='open'&&!packed(x.k))
   $('p0').classList.toggle('trayTip',loading)
@@ -557,7 +562,7 @@ function loop(now){
 function pauseGame(){
  if(db.page!=='play'||g.phone)return
  pick=0;save()
- show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。热身后等待满 10 秒可能生气，最多同时显示两位。点托盘里的物品可移除。</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
+ show('pause','<span class="eyebrow">暂停 · 第 '+g.r+' 轮</span><h2>还剩 '+Math.ceil(duration-g.t)+' 秒</h2><p>点物品取用，再点亮起的座位交付。热身后等待满 10 秒可能生气，最多同时显示两位。'+(team()?'点托盘里的物品可移除。':'一次取一件，点其他物品可换取。')+'</p>'+(team()?'<div class="note teal">你负责 4–6 排。寻求帮助时选个人待办，核对复述后交接。主动帮助时确认接手并亲自取送。点「核实」查看异常。</div>'+historyPanel():'')+btn('回到客舱','hide()'))
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 window.addEventListener('pagehide',()=>{if(db.page==='play')pauseGame()})
@@ -680,7 +685,7 @@ function compare(){
  <span>个人有效取送趟数</span><span>${a.trips}</span><span>${b.trips}</span>
  <span>工作中断</span><span>${a.calls}</span><span>${b.calls}</span></section>
  <div class="note teal"><b>为什么一个人做不完？</b><p>全舱 ${script.length} 项需求，仅交付就需 ${script.length*3.5} 秒，已经超过本轮 ${duration} 秒。可以把哪些工作交给同事？</p></div>
- <p class="small">两轮时间和旅客需求相同。第二轮自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项回报和旅客反馈不符，未计入完成。':''}</p>
+ <p class="small">两轮时间和需求总数相同。第一轮一次取一件，第二轮可用托盘合并取送并自动分区，旅客确认收到后计入团队总量，个人与电脑组员分别统计。${b.unconfirmed?'还有 '+b.unconfirmed+' 项回报和旅客反馈不符，未计入完成。':''}</p>
  ${btn('看我的八项行为 '+ico('right'),'report()')}${btn('重玩第二轮','retryTeam()','sea')}</section>`)
 }
 function report(){
