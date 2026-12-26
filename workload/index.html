@@ -20,6 +20,16 @@ body.play{overscroll-behavior:none;overflow:hidden;background:linear-gradient(#0
 
 .dialogue{display:flex;align-items:center;gap:14px;background:#e3f7f3;border-radius:16px;padding:12px}.readseat{background:#fff;border:2px solid #78b6ae;color:#12504a;margin:4px 0;font-size:18px;padding:6px 12px}.history{max-height:26svh;overflow:auto}.lead .crew{font-size:12px}.lead .crew small{font-size:12px}.crew .art{max-width:29px}.lead .crew>div{white-space:nowrap}.lead .crew.self{background:#00695f}.seat.npc{background:#dedff7}.seat.alert{animation:urgentPulse 1s infinite alternate}@keyframes urgentPulse{to{background:#ffd094}}.hint.action{cursor:pointer}.actions button{font-size:14px}.game .seats{background-image:linear-gradient(to bottom,transparent 33.05%,#268276 33.05% 33.45%,#94e1d655 33.45% 66.55%,#268276 66.55% 66.95%,transparent 66.95%),linear-gradient(to right,transparent 34%,#9ebfd1 34% 35%,#bad4e3 35% 65%,#9ebfd1 65% 66%,transparent 66%)}body:not(.zones) .game .seats{background-image:linear-gradient(to right,transparent 34%,#9ebfd1 34% 35%,#bad4e3 35% 65%,#9ebfd1 65% 66%,transparent 66%)}
 .runner .who{bottom:-12px;line-height:13px}.runner{width:11.4%}
+.game .seats{grid-template-columns:17% 17% 32% 17% 17%;justify-content:normal}
+.seat:nth-child(4n+3){grid-column:4}
+.game .seat{padding:0 2px;gap:0;flex-direction:row;margin-inline:1.5px;border-radius:9px}
+.game .seat:nth-child(4n+3),.game .seat:nth-child(4n+4){flex-direction:row-reverse}
+.game .seat .face{width:54%;height:80%;background:transparent}
+.game .seat .ticket{font-size:clamp(11px,3.25vw,14px);flex:1;min-width:0}
+.game .litseat .face{display:none}.game .litseat .ticket svg{width:51%;height:90%;max-width:34px}
+.game .litseat .ticket small{font-size:10px}
+.game .seat.pin:before{content:'★';font-size:11px;left:-4px;bottom:auto;top:-6px;padding:2px;color:#ffe894}
+@media(max-width:360px){.game .seat{padding:0;margin-inline:1px}.game .seat .ticket{font-size:11px}.game .litseat .ticket small{font-size:9px}}
 </style></head>
 <body><main id="app"></main><div id="modal"></div><div id="flash" role="status"></div><script>
 'use strict'
@@ -135,7 +145,7 @@ const paths={plane:'M2 13L10 10L10 4Q12 -1 14 4L14 10L22 13V16L14 14L14 19L17 21
 function ico(k,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(k==='plane'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 function art(svg,n=36){return '<i class="art" style="width:'+n+'px;height:'+n+'px">'+svg+'</i>'}
 function btn(label,fn,cls='cta'){return '<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>'}
-const key='wl-flight-zones-v2',code='0826'
+const key='wl-flight-acjl-v3',code='0826'
 let db={page:'home',sound:true},g,storeOK=true,ac,flashTimer,layer='',pick=0,last=0,stamp=0,paintKey='',frame=0
 try{let x=JSON.parse(localStorage.getItem(key));if(x?.page)db=x;localStorage.setItem(key,JSON.stringify(db))}catch{storeOK=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{storeOK=false}}
@@ -166,7 +176,7 @@ function brief(r){let team=r===2;go(team?'ready2':'ready1','',`<section class="c
  rule(art(avatar(0),44),'你管中舱 · 先给 4A 送水','小林管 1–3 排，小夏管 7–9 排，紫色任务由他们自动处理。托盘最多装 3 件。')+
  rule(art(avatar(1),44),'忙不过来 · 请求协助','选一项自己的待办，核对组员复述。座位有误就点座位号更正，确认后交给同事。')+
  rule(art(avatar(2),44),'有余力 · 主动协助','同事忙时可接手排队任务，亲自送达。普通送达自动计入，看到「核实」时再查异常。'):
- rule(art(gift(0),44),'点物品，自动走过去取','水、果汁在前舱，毛毯在后舱。一次只能带一件。')+
+ rule(art(gift(0),44),'点物品，自动走过去取','过道左侧 A、C，右侧 J、L。上方取水和果汁，下方取毛毯。一次只能带一件。')+
  rule(art(avatar(3),44),'点亮起的座位，自动交付','开场试试点「水」，再点「1A」。交付需 3.5 秒，期间可预选下一件。被打断后点原座位继续。')+
  rule(art(gift(2),44),'照顾新需求','等待越久，气泡颜色越深。遇到内话中断，留意自己刚才做到哪里。')}
  <p class="small">${team?'同样的 60 秒操作时间。查看任务、交接和核实期间暂停计时。中断后点「续办」。':'请等教员发令后开始。计时结束自动复盘，无需全部完成。'}</p>
@@ -181,7 +191,14 @@ function waitRoom(){let a=db.a;go('wait','',`<section class="card stack"><div cl
 function stat(label,val){return '<div><b>'+val+'</b><small>'+label+'</small></div>'}
 
 // [释放秒数, 座位, 物品]。两轮共用同一条时间线。
-const script=[[0,'1A',0],[0,'4A',0],[3,'8C',2],[6,'4C',1],[8,'5A',0],[10,'6C',2],[12,'5C',1],[14,'2C',1],[18,'6A',0],[21,'3A',0],[24,'1C',1],[29,'9C',2],[32,'7A',2],[34,'2A',0],[35,'8A',2],[36,'7C',0],[38,'9A',2],[45,'3C',1]]
+const script=[[0,'1A',0],[0,'4A',0],[3,'8C',2],[6,'4J',1],[8,'5L',0],[10,'6C',2],[12,'5C',1],[14,'2C',1],[18,'6J',0],[21,'3A',0],[24,'1J',1],[29,'9C',2],[32,'7A',2],[34,'2L',0],[35,'8J',2],[36,'7L',0],[38,'9L',2],[45,'3L',1]]
+const otherSeat=j=>j.seat[0]+({A:'C',C:'A',J:'L',L:'J'})[j.seat[1]]
+function drawRows(){
+ return rep(36,n=>{
+ const seat=(1+Math.floor(n/4))+'ACJL'[n%4],j=g.jobs.find(x=>x.seat===seat)
+ return '<button data-seat="'+seat+'" class="seat" '+(j?'id="j'+j.id+'" data-id="'+j.id+'" onclick="seatClick('+j.id+')"':'aria-label="'+seat+' 暂无需求" onclick="note(\'请选择亮起的座位\')"')+'><span class="face">'+avatar((n*3+Math.floor(n/4))%8+3)+'</span><span class="ticket"><span>'+seat+'</span></span></button>'
+ })
+}
 const zone=j=>Number(j.seat[0])<=3?1:Number(j.seat[0])>=7?2:0
 const spare=()=>[1,2].filter(i=>activeJobs(i).length===0)
 const outgoing=()=>sorted().filter(j=>!committed(j)&&!j.taken)
@@ -322,7 +339,7 @@ function mount(resume){
  <div class="track"><i id="timerbar"></i></div>
  <div class="plane">
  <div class="galley"><small>前舱</small>${supply(0)+supply(1)}</div>
- <div class="seats" id="map">${[...g.jobs].sort((a,b)=>a.seat.localeCompare(b.seat)).map(j=>'<button class="seat" id="j'+j.id+'" data-id="'+j.id+'" onclick="seatClick('+j.id+')"><span class="face">'+avatar(j.id%8+3)+'</span><span class="ticket"></span></button>').join('')}
+ <div class="seats" id="map">${drawRows()}
  ${rep(team()?3:1,i=>'<div class="runner l'+i+'" id="p'+i+'">'+avatar(i)+'<span class="bag"></span><i class="who">'+members[i]+'</i></div>')}</div>
  <div class="galley back"><small>后舱</small>${supply(2)}<div class="row"><small>托盘</small><div class="tray" id="tray"></div></div></div>
  </div>
@@ -375,7 +392,7 @@ function paint(){
   let cls='seat '+(g.stopped&&j.id===g.book?'alert':!open?'':j.s==='done'?'done':flag?'alert':j.who?'npc':u?'active '+(age<9?'':age<18?'wait':'late'):'mine')+((g.focus===j.id&&u)?' focus':'')+(pin?' pin':'')
   let id=cls+j.s+j.who+j.k+g.stopped
   if(el.dataset.draw===id)continue
-  el.dataset.draw=id;el.className=cls
+  el.dataset.draw=id;el.className=cls;el.classList.toggle('litseat',open)
   let sub=!open?'':g.stopped&&j.id===g.book?'中断':j.s==='report'?'核实':j.s==='done'?'':j.s==='queue'?members[j.who]:j.who?members[j.who]:j.s==='hand'?'交付':u&&team()?'我':''
   el.lastChild.innerHTML='<span>'+j.seat+(sub?'<small>'+sub+'</small>':'')+'</span>'+(!open?'':j.s==='done'?ico('check',18):gift(j.k))
   el.setAttribute('aria-label',!open?j.seat+' 暂无需求':j.s==='done'?j.seat+' 已完成':taskName(j)+' '+sub)
@@ -448,7 +465,7 @@ function helper(j){return spare().sort((a,b)=>Math.abs(g.people[a].y-stockY(j.k)
 function handover(id,changed=false){
  let j=g.jobs[id],i=helper(j)
  if(!outgoing().includes(j)||!i)return hide()
- let bad=!g.readOnce&&!changed,seat=bad?j.seat[0]+(j.seat[1]==='A'?'C':'A'):j.seat
+ let bad=!g.readOnce&&!changed,seat=bad?otherSeat(j):j.seat
  show('handover',panelTitle('核对交接')+
  rule(art(avatar(0),46),'我的请求','“请帮我给 '+j.seat+' 送'+caps[j.k]+'，完成后回报。”')+
  '<div class="dialogue">'+art(avatar(i),45)+'<div><b>'+members[i]+'复述</b><p>“好，我去给 '+btn(seat,'amend('+id+','+changed+')','readseat')+' 送'+caps[j.k]+'。”</p></div></div>'+
@@ -489,7 +506,7 @@ function acceptJob(id){
 function inspect(id){
  let j=g.jobs[id]
  if(j.s!=='report')return
- show('inspect',panelTitle('核实旅客反馈')+rule(art(avatar(j.who),48),members[j.who]+' 回报','“'+(j.badRead?j.seat[0]+(j.seat[1]==='A'?'C':'A'):j.seat)+' 的'+caps[j.k]+'已送达。”')+
+ show('inspect',panelTitle('核实旅客反馈')+rule(art(avatar(j.who),48),members[j.who]+' 回报','“'+(j.badRead?otherSeat(j):j.seat)+' 的'+caps[j.k]+'已送达。”')+
  rule(art(avatar(3+id%8),48),j.seat+' 旅客','“我还没有收到'+caps[j.k]+'。”')+'<p class="note">'+(j.badRead?'复述的座位与原始需求不一致。':'送达回报和旅客反馈不一致。')+'核对后安排补送，旅客确认收到才计入完成。</p>'+btn('请'+members[j.who]+'补送至 '+j.seat,'redeliver('+id+')'))
 }
 function redeliver(id){
@@ -558,3 +575,4 @@ function boot(){
 boot()
 
 </script></body></html>
+
